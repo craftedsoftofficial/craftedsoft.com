@@ -318,8 +318,9 @@
   if (fab) {
     const num = fab.dataset.wa
     if (num) {
-      const product = document.title.split('·')[0].trim()
-      const msg = (document.body.dataset.page || '').startsWith('product-') ? `Hi CraftedSoft! I'd like to know more about ${product}.` : 'Hi CraftedSoft! I have a question about your software.'
+      const page = document.body.dataset.page || ''
+      const product = (SITE.products || []).find((p) => page === `product-${p.slug}`)
+      const msg = product ? `Hi CraftedSoft! I'd like to know more about ${product.name}.` : 'Hi CraftedSoft! I have a question about your software.'
       fab.href = `https://wa.me/${num}?text=${encodeURIComponent(msg)}`
     }
     let peeked = false
@@ -333,21 +334,71 @@
     }
   }
 
-  /* ---------- Analytics events (only if an analytics service is set in site-data.js) ---------- */
-  const track = (name) => {
-    try {
-      if (typeof window.plausible === 'function') window.plausible(name, { props: { page: location.pathname } })
-      if (typeof window.gtag === 'function') window.gtag('event', name.toLowerCase().replace(/\s+/g, '_'), { page_path: location.pathname })
-    } catch (e) { /* never let analytics break the page */ }
+  /* ---------- Analytics: events go to window.dataLayer; Google Tag Manager (when installed by the build) delivers
+     them to GA4. Without GTM the pushes are harmless, so the site works the same with analytics off.
+     Never put personal details (names, numbers, emails, message text) in an event. ---------- */
+  window.dataLayer = window.dataLayer || []
+  const PAGE = document.body.dataset.page || ''
+  const PAGE_TYPE = PAGE.startsWith('product-') ? 'product' : PAGE.startsWith('legal') ? 'legal' : PAGE || 'other'
+  const PAGE_PRODUCT = (SITE.products || []).find((p) => PAGE === `product-${p.slug}`)
+  window.CS_ANALYTICS = window.CS_ANALYTICS || {
+    track(eventName, params = {}) {
+      try {
+        const clean = {}
+        for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') clean[k] = v
+        window.dataLayer.push({ ...clean, event: eventName })
+      } catch (e) { /* never let analytics break the page */ }
+    }
   }
+  const track = (name, params) => window.CS_ANALYTICS.track(name, { page_type: PAGE_TYPE, ...params })
+  // Which product a link is about: its product card, a ?product= in the link, or the product page we're on.
+  const productOf = (el) => {
+    const card = el.closest('[data-product]')
+    if (card) return { product_name: card.dataset.product, product_category: card.dataset.productCategory }
+    const q = (el.getAttribute('href') || '').match(/[?&]product=([^&#]+)/)
+    const name = q ? decodeURIComponent(q[1].replace(/\+/g, ' ')) : PAGE_PRODUCT?.name
+    const p = (SITE.products || []).find((x) => x.name === name)
+    return name ? { product_name: name, product_category: p?.category } : {}
+  }
+  // Where on the page the click happened, as a short stable label.
+  const locationOf = (el) => {
+    if (el.closest('.wa-fab')) return 'floating_button'
+    if (el.closest('.mnav')) return 'mobile_menu'
+    if (el.closest('.pmenu')) return 'products_menu'
+    if (el.closest('header.nav')) return 'header'
+    if (el.closest('footer')) return 'footer'
+    if (el.closest('.door')) return 'product_card'
+    const sec = el.closest('section[id], section[class]')
+    return sec ? (sec.id || sec.classList[0]) : 'main'
+  }
+  if (PAGE_PRODUCT) track('view_product', { product_name: PAGE_PRODUCT.name, product_category: PAGE_PRODUCT.category })
+  // One delegated listener: each click is classified once, so nested elements never produce two events.
   document.addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest('a, button')
+    const a = e.target.closest && e.target.closest('a[href], button')
     if (!a) return
-    if (a.dataset.track) return track(a.dataset.track)
-    if (a.matches('.btn-dl, .door-dl, [data-download-pending]')) return track('Download')
     const href = a.getAttribute('href') || ''
-    if (/contact\/(index\.html)?\?interest=demo/.test(href) || /book a (free )?demo/i.test(a.textContent)) return track('Book demo')
-    if (/contact\/(index\.html)?\?interest=custom/.test(href)) return track('Custom project')
+    const where = { button_location: locationOf(a) }
+    // Placeholder links (download/WhatsApp "coming soon") are not real interactions with those channels.
+    if (a.hasAttribute('data-download-pending') || a.hasAttribute('data-wa-pending')) return
+    if ((a.matches('.btn-dl, .door-dl') && !/[?&]interest=/.test(href)) || /\.(exe|msi|zip)(\?|$)/i.test(href)) return track('click_download', { ...productOf(a), ...where, link_type: 'download' })
+    if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(a.href || '')) return track('click_whatsapp', { ...productOf(a), ...where, link_type: 'whatsapp' })
+    if (/^mailto:/i.test(href)) return track('click_email', { ...where, link_type: 'email' })
+    if (/^tel:/i.test(href)) return track('click_phone', { ...where, link_type: 'phone' })
+    if (/[?&]interest=demo\b/.test(href)) return track('click_demo', { ...productOf(a), ...where })
+  })
+  // FAQ search on product pages: one 'search' event per settled search, without anything that looks like contact details.
+  $$('[data-faq-search]').forEach((input) => {
+    let timer = 0
+    let last = ''
+    input.addEventListener('input', () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        const term = input.value.trim().toLowerCase().slice(0, 60)
+        if (term.length < 2 || term === last || /@|\d{6,}/.test(term.replace(/[\s-]/g, ''))) return
+        last = term
+        track('search', { search_term: term, ...(PAGE_PRODUCT && { product_name: PAGE_PRODUCT.name }) })
+      }, 1200)
+    })
   })
 
   /* ---------- Legal pages: highlight the section being read ---------- */
@@ -386,9 +437,17 @@
       }
     }
     const note = $('#form-note')
+    // form_start: the first time someone actually types or picks something in the form (once per page view).
+    const started = () => {
+      form.removeEventListener('input', started)
+      form.removeEventListener('change', started)
+      track('form_start', { form_name: 'contact' })
+    }
+    form.addEventListener('input', started)
+    form.addEventListener('change', started)
+    let leadSent = false
     form.addEventListener('submit', (e) => {
       e.preventDefault()
-      track('Contact form')
       const d = Object.fromEntries(new FormData(form))
       let ok = true
       ;['name', 'phone'].forEach((k) => {
@@ -407,6 +466,13 @@
         d.city && `City: ${d.city}`,
         d.message && `\n${d.message}`
       ].filter(Boolean).join('\n')
+      // generate_lead: only after the form passed validation and the enquiry was handed to WhatsApp/email.
+      // Only the enquiry type and product are sent: never the visitor's name, number or message.
+      if (!leadSent) {
+        leadSent = true
+        const p = d.product && d.interest !== 'Custom software' ? (SITE.products || []).find((x) => x.name === d.product) : null
+        track('generate_lead', { form_name: 'contact', lead_type: d.interest, lead_method: C.whatsapp ? 'whatsapp' : 'email', ...(p && { product_name: p.name, product_category: p.category }) })
+      }
       if (C.whatsapp) window.open(`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
       else location.href = `mailto:${C.email}?subject=${encodeURIComponent(`${d.interest || 'Enquiry'}: ${d.business || d.name}`)}&body=${encodeURIComponent(text)}`
       if (note) { note.textContent = 'Thank you! Your message is ready to send. We reply within one working day.'; note.className = 'form-note is-ok' }

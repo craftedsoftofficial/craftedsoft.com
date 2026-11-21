@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, relative, dirname, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
 import vm from 'node:vm'
 import { createHash } from 'node:crypto'
 
@@ -17,7 +18,11 @@ vm.runInNewContext(readFileSync(join(SITE_DIR, 'assets/js/site-data.js'), 'utf8'
 const SITE = ctx.window.CS_SITE
 const products = SITE.products || []
 const C = SITE.contact || {}
-const SITE_URL = (SITE.siteUrl || '').trim() ? SITE.siteUrl.trim().replace(/\/?$/, '/') : ''
+const SEO = SITE.seo || {}
+const rawUrl = String(SEO.siteUrl || SITE.siteUrl || '').trim()
+const SITE_URL = rawUrl ? rawUrl.replace(/\/?$/, '/') : ''
+if (SITE_URL && !/^https:\/\/[^/]+\//.test(SITE_URL)) throw new Error(`seo.siteUrl must be an https:// address (got ${SITE_URL})`)
+const SITE_NAME = SEO.siteName || 'CraftedSoft'
 const ANALYTICS = SITE.analytics || {}
 const L = SITE.legal || {}
 const THEME = SITE.theme || {}
@@ -235,7 +240,7 @@ function helpWidget(R) {
 function waFab(R) {
   const num = (C.whatsapp || '').replace(/\D/g, '')
   const href = num ? `https://wa.me/${num}` : `${R}contact/`
-  return `<a class="wa-fab" href="${href}"${num ? ` target="_blank" rel="noopener" data-wa="${num}"` : ' data-wa-pending'} aria-label="Chat with us on WhatsApp" data-track="WhatsApp">
+  return `<a class="wa-fab" href="${href}"${num ? ` target="_blank" rel="noopener" data-wa="${num}"` : ' data-wa-pending'} aria-label="Chat with us on WhatsApp">
     <span class="wa-fab__bubble" aria-hidden="true"><b>Questions?</b> Chat with us</span>
     <span class="wa-fab__btn">${icon('whatsapp')}</span>
   </a>`
@@ -252,68 +257,190 @@ const pagePath = (file) => {
   const rel = relative(SITE_DIR, file).split(sep).join('/')
   return rel.endsWith('index.html') ? rel.slice(0, -'index.html'.length) : rel
 }
-const analyticsTag = () => {
-  const id = (ANALYTICS.id || '').trim()
-  if (!id) return ''
-  switch ((ANALYTICS.provider || '').toLowerCase()) {
-    case 'cloudflare':
-      return `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${esc(id)}"}'></script>`
-    case 'plausible':
-      return `<script defer data-domain="${esc(id)}" src="https://plausible.io/js/script.js"></script>
-  <script>window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)}</script>`
-    case 'ga4':
-      return `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(id)}"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${esc(id)}');</script>`
-    default:
-      return ''
+const PAGE_SEO = SEO.pages || {}
+const absUrl = (p) => (SITE_URL ? SITE_URL + String(p || '').replace(/^\/+/, '') : '')
+const unesc = (s) => String(s ?? '').replace(/&(amp|lt|gt|quot|#39);/g, (m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[k])
+// JSON inside <script>: escape characters that could end the element or break older parsers.
+const scriptJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')
+const pageType = (page) => (page.startsWith('product-') ? 'product' : page.startsWith('legal') ? 'legal' : page || 'other')
+const withoutHead = (src) => src.replace(/<!-- build:head -->[\s\S]*?<!-- \/build:head -->/, '')
+
+// Page-specific <title> and description from seo.pages are written into the page's own tags (one of each, always).
+const applyPageSeo = (src, page) => {
+  const cfg = PAGE_SEO[page]
+  if (!cfg) return src
+  let out = src
+  if (cfg.title) out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(cfg.title)}</title>`)
+  if (cfg.description) {
+    const tag = `<meta name="description" content="${esc(cfg.description)}" />`
+    out = /<meta name="description" content="[^"]*"\s*\/?>/.test(out)
+      ? out.replace(/<meta name="description" content="[^"]*"\s*\/?>/, tag)
+      : out.replace(/(<title>[^<]*<\/title>)/, `$1\n  ${tag}`)
+  }
+  return out
+}
+
+// What the page says about itself (read from the HTML outside the generated head region, so the build never feeds on its own output).
+const pageMeta = (file, src, page) => {
+  const own = withoutHead(src)
+  const cfg = PAGE_SEO[page] || {}
+  const srcRobots = (own.match(/<meta name="robots" content="([^"]*)"/) || [])[1] || ''
+  const robots = cfg.robots || srcRobots || 'index, follow, max-image-preview:large'
+  const path = pagePath(file)
+  const canonicalPath = cfg.canonical ? String(cfg.canonical).replace(/^\/+/, '') : path
+  return {
+    title: unesc((own.match(/<title>([^<]*)<\/title>/) || [])[1] || '').trim() || SEO.defaultTitle || SITE_NAME,
+    desc: unesc((own.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '').trim() || SEO.defaultDescription || '',
+    robots,
+    robotsInSource: !!srcRobots && !cfg.robots,
+    noindex: /noindex/i.test(robots),
+    path,
+    canonicalPath,
+    og: cfg.ogImage || (src.match(/<html[^>]*\sdata-og="([^"]*)"/) || [])[1] || SEO.defaultImage || 'assets/img/og/craftedsoft.png'
   }
 }
-const headTags = (R, file, src, page) => {
-  const title = ((src.match(/<title>([^<]*)<\/title>/) || [])[1] || 'CraftedSoft').trim()
-  const desc = ((src.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '').trim()
-  const path = pagePath(file)
-  const abs = SITE_URL ? SITE_URL + path : ''
-  const og = (src.match(/<html[^>]*\sdata-og="([^"]*)"/) || [])[1] || 'assets/img/og/craftedsoft.png'
-  const ogUrl = SITE_URL ? SITE_URL + og : R + og
-  const ld = []
-  const org = {
-    '@type': 'Organization',
-    name: L.businessName || 'CraftedSoft',
-    ...(SITE_URL && { url: SITE_URL, logo: SITE_URL + 'assets/img/apple-touch-icon.png' }),
-    ...(C.email && { email: C.email }),
-    ...(C.phone && { telephone: C.phone }),
-    areaServed: 'IN'
+
+/* ---------- Google Tag Manager: the one analytics tag. GA4 and Clarity are configured inside the container. ---------- */
+const GTM_ID = String(ANALYTICS.googleTagManagerId || '').trim()
+const GTM_VALID = /^GTM-[A-Z0-9]{4,12}$/.test(GTM_ID)
+const GTM_HOSTS = (Array.isArray(ANALYTICS.hosts) && ANALYTICS.hosts.length ? ANALYTICS.hosts : SITE_URL ? [new URL(SITE_URL).hostname] : []).map(String)
+const GTM_ON = ANALYTICS.enabled !== false && GTM_VALID && GTM_HOSTS.length > 0
+const gtmTag = (page) => GTM_ON
+  ? `<script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({page_type:${scriptJson(pageType(page))}});(function(w,d,s,l,i){if(${scriptJson(GTM_HOSTS)}.indexOf(w.location.hostname)<0)return;w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer',${scriptJson(GTM_ID)});</script>`
+  : ''
+// GTM's <noscript> fallback, kept in a build region placed straight after <body> (inserted there by the build if missing).
+const gtmNoscript = () => GTM_ON
+  ? `<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${esc(GTM_ID)}" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>`
+  : ''
+const ensureBodyRegion = (src) =>
+  /<!-- build:gtm-body -->/.test(src) || !/<!-- build:head -->/.test(src)
+    ? src
+    : src.replace(/(<body\b[^>]*>)/, '$1\n  <!-- build:gtm-body -->\n<!-- /build:gtm-body -->')
+
+/* ---------- Structured data (JSON-LD) ---------- */
+const ORG_ID = SITE_URL + '#organization'
+const WEBSITE_ID = SITE_URL + '#website'
+const organization = () => ({
+  '@type': 'Organization',
+  '@id': ORG_ID,
+  name: L.businessName || SITE_NAME,
+  url: SITE_URL,
+  logo: { '@type': 'ImageObject', url: absUrl('assets/img/apple-touch-icon.png'), width: 180, height: 180 },
+  ...(C.email && { email: C.email }),
+  ...(C.phone && { telephone: C.phone.replace(/\s/g, '') }),
+  ...((C.email || C.phone) && {
+    contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', areaServed: 'IN', ...(C.phone && { telephone: C.phone.replace(/\s/g, '') }), ...(C.email && { email: C.email }) }]
+  }),
+  areaServed: { '@type': 'Country', name: 'India' }
+})
+const website = () => ({ '@type': 'WebSite', '@id': WEBSITE_ID, url: SITE_URL, name: SITE_NAME, inLanguage: 'en-IN', publisher: { '@id': ORG_ID } })
+const SECTION_NAMES = { products: 'Products', legal: 'Legal', about: 'About', services: 'Services', contact: 'Contact' }
+const breadcrumb = (path) => {
+  const parts = path.split('/').filter(Boolean)
+  if (!parts.length || parts.some((x) => x.endsWith('.html'))) return null
+  const name = (part, i) => {
+    if (i === 1 && parts[0] === 'products') return products.find((p) => p.slug === part)?.name
+    if (i === 1 && parts[0] === 'legal') return LEGAL.find((l) => l.slug === part)?.title
+    return i === 0 ? SECTION_NAMES[part] : null
   }
-  if (page === 'home') ld.push(org, { '@type': 'WebSite', name: 'CraftedSoft', ...(SITE_URL && { url: SITE_URL }) })
+  const items = [{ name: 'Home', url: SITE_URL }]
+  for (let i = 0; i < parts.length; i++) {
+    const n = name(parts[i], i)
+    if (!n) return null
+    items.push({ name: n, url: absUrl(parts.slice(0, i + 1).join('/') + '/') })
+  }
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': items.at(-1).url + '#breadcrumb',
+    itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: x.url }))
+  }
+}
+const structuredData = (page, m) => {
+  if (!SITE_URL || m.noindex) return []
+  const url = absUrl(m.canonicalPath)
+  const crumbs = breadcrumb(m.canonicalPath)
   const pp = pageProduct(page)
+  const webPage = {
+    '@type': page === 'about' ? 'AboutPage' : page === 'contact' ? 'ContactPage' : page === 'products' ? 'CollectionPage' : 'WebPage',
+    '@id': url + '#webpage',
+    url,
+    name: m.title,
+    ...(m.desc && { description: m.desc }),
+    inLanguage: 'en-IN',
+    isPartOf: { '@id': WEBSITE_ID },
+    ...(page === 'home' && { about: { '@id': ORG_ID } }),
+    ...(crumbs && { breadcrumb: { '@id': crumbs['@id'] } }),
+    ...(pp && { mainEntity: { '@id': url + '#software' } })
+  }
+  const graph = page === 'home' ? [organization(), website(), webPage] : [webPage]
+  if (crumbs) graph.push(crumbs)
   if (pp) {
-    ld.push({
+    const dl = (pp.download?.url || '').trim()
+    const shot = pp.image ? (big('', pp.image)) : ''
+    graph.push({
       '@type': 'SoftwareApplication',
+      '@id': url + '#software',
       name: pp.name,
+      url,
       description: pp.summary,
       applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Windows 10, Windows 11',
+      ...(pp.category && { applicationSubCategory: pp.category }),
+      ...(/windows/i.test(pp.platform || pp.download?.platform || '') && { operatingSystem: 'Windows 10, Windows 11' }),
       ...(pp.download?.version && { softwareVersion: pp.download.version.replace(/^v/, '') }),
-      ...(SITE_URL && { url: abs, image: SITE_URL + (pp.image || '').replace(/-sm\.webp$/, '.webp') }),
-      publisher: { '@type': 'Organization', name: L.businessName || 'CraftedSoft' }
+      ...(dl && dl !== '#' && { downloadUrl: dl }),
+      ...(pp.download?.size && { fileSize: pp.download.size.replace(/\s+/g, '') }),
+      ...(shot && { image: absUrl(shot), screenshot: absUrl(shot) }),
+      publisher: { '@id': ORG_ID },
+      creator: { '@id': ORG_ID }
     })
   }
+  if (page === 'services') {
+    for (const [i, s] of (SEO.services || []).entries()) {
+      if (!s || !s.name) continue
+      graph.push({
+        '@type': 'Service',
+        '@id': url + '#service-' + (i + 1),
+        name: s.name,
+        serviceType: s.name,
+        ...(s.description && { description: s.description }),
+        provider: { '@id': ORG_ID },
+        areaServed: { '@type': 'Country', name: 'India' }
+      })
+    }
+  }
+  // Organization is referenced by @id from every page; define it once per page so each page's graph is self-contained.
+  if (page !== 'home') graph.push({ '@type': 'Organization', '@id': ORG_ID, name: L.businessName || SITE_NAME, url: SITE_URL })
+  return graph
+}
+
+const headTags = (R, file, src, page) => {
+  const m = pageMeta(file, src, page)
+  const canonical = absUrl(m.canonicalPath)
+  const ogImage = SITE_URL ? absUrl(m.og) : R + m.og
+  const ld = structuredData(page, m)
+  const token = String(SEO.googleSiteVerification || '').trim()
   return [
-    abs && `<link rel="canonical" href="${abs}" />`,
+    !m.robotsInSource && `<meta name="robots" content="${esc(m.robots)}" />`,
+    canonical && !m.noindex && `<link rel="canonical" href="${esc(canonical)}" />`,
+    page === 'home' && token && `<meta name="google-site-verification" content="${esc(token)}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="CraftedSoft" />`,
-    `<meta property="og:title" content="${esc(title)}" />`,
-    desc && `<meta property="og:description" content="${esc(desc)}" />`,
-    abs && `<meta property="og:url" content="${abs}" />`,
-    `<meta property="og:image" content="${ogUrl}" />`,
+    `<meta property="og:site_name" content="${esc(SITE_NAME)}" />`,
+    `<meta property="og:title" content="${esc(m.title)}" />`,
+    m.desc && `<meta property="og:description" content="${esc(m.desc)}" />`,
+    canonical && !m.noindex && `<meta property="og:url" content="${esc(canonical)}" />`,
+    `<meta property="og:image" content="${esc(ogImage)}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:locale" content="en_IN" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta property="og:image:alt" content="${esc(m.title)}" />`,
+    `<meta property="og:locale" content="${esc(SEO.locale || 'en_IN')}" />`,
+    `<meta name="twitter:card" content="${esc(SEO.twitterCard || 'summary_large_image')}" />`,
+    `<meta name="twitter:title" content="${esc(m.title)}" />`,
+    m.desc && `<meta name="twitter:description" content="${esc(m.desc)}" />`,
+    `<meta name="twitter:image" content="${esc(ogImage)}" />`,
     `<link rel="apple-touch-icon" href="${R}assets/img/apple-touch-icon.png" />`,
     `<link rel="manifest" href="${R}site.webmanifest" />`,
-    ld.length && `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld })}</script>`,
-    analyticsTag()
+    ld.length && `<script type="application/ld+json">${scriptJson({ '@context': 'https://schema.org', '@graph': ld })}</script>`,
+    gtmTag(page)
   ].filter(Boolean).join('\n  ')
 }
 
@@ -418,7 +545,7 @@ const doors = (R) =>
         ? `<a class="btn btn-sm door-dl" href="${R}contact/?interest=demo&amp;product=${encodeURIComponent(p.name)}">Notify me</a>`
         : p.download ? `<a class="btn btn-sm door-dl" ${dlAttrs(p.download)}>${icon('download')}Download</a>` : ''
       const meta = [p.trial, p.platform].filter(Boolean).map(esc).join(' · ')
-      return `<article class="door" data-industry="${esc(industryOf(p))}">
+      return `<article class="door" data-industry="${esc(industryOf(p))}" data-product="${esc(p.name)}" data-product-category="${esc(p.category || '')}">
           <a class="door-link" href="${R}${p.url}" aria-label="Explore ${esc(p.name)}"></a>
           <div class="door-for"><img src="${R}${p.icon}" alt="" width="44" height="44">${esc(forLabel(p))}${soon ? '<em>Coming soon</em>' : p.isNew ? '<em>New</em>' : ''}</div>
           <h2>${esc(p.name)}</h2>
@@ -496,9 +623,12 @@ for (const file of htmlFiles(SITE_DIR)) {
   const depth = relative(SITE_DIR, file).split(sep).length - 1
   const R = '../'.repeat(depth)
   let src = readFileSync(file, 'utf8')
+  const orig = src
   src = src.replace(/(<html[^>]*\sdata-root=")[^"]*"/, `$1${R}"`)
   const page = (src.match(/<body[^>]*data-page="([^"]*)"/) || [])[1] || ''
+  src = ensureBodyRegion(applyPageSeo(src, page))
   const parts = {
+    'gtm-body': gtmNoscript(),
     boot: boot(),
     sprite: sprite(),
     header: header(R, page, src),
@@ -529,25 +659,35 @@ for (const file of htmlFiles(SITE_DIR)) {
   const out = stamp(src.replace(/(<!-- build:([\w-]+) -->)[\s\S]*?(<!-- \/build:\2 -->)/g, (m, open, name, close) =>
     name in parts ? (name.startsWith('v-') ? `${open}${parts[name]}${close}` : `${open}\n${parts[name]}\n${close}`) : m
   ))
-  if (out !== src) { writeFileSync(file, out); changed++ }
-  console.log(`${out !== src ? 'updated' : 'unchanged'}  ${relative(SITE_DIR, file)}`)
-  if (!/name="robots" content="noindex"/.test(out) && !file.endsWith('404.html')) indexable.push(pagePath(file))
+  if (out !== orig) { writeFileSync(file, out); changed++ }
+  console.log(`${out !== orig ? 'updated' : 'unchanged'}  ${relative(SITE_DIR, file)}`)
+  // Sitemap: real pages only (they have a generated head), indexable, canonical to themselves, not the 404 page.
+  const m = pageMeta(file, out, page)
+  if (/<!-- build:head -->/.test(out) && !m.noindex && page !== '404' && m.canonicalPath === m.path) indexable.push({ path: m.path, file })
 }
 
 /* ---------- Search engine files ---------- */
-const today = new Date().toISOString().slice(0, 10)
+// lastmod = the page's last commit date, so the sitemap only changes when a page really does (deterministic builds).
+const lastmod = (file) => {
+  try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', file], { cwd: SITE_DIR, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch (e) { return '' }
+}
+const xmlEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c])
 writeFileSync(
   join(SITE_DIR, 'robots.txt'),
   `User-agent: *\nAllow: /\n${SITE_URL ? `\nSitemap: ${SITE_URL}sitemap.xml\n` : ''}`
 )
 if (SITE_URL) {
-  const pri = (p) => (p === '' ? '1.0' : p.startsWith('products/') ? '0.9' : p.startsWith('legal/') ? '0.3' : '0.7')
+  const seen = new Set()
+  const rows = indexable
+    .filter((x) => !seen.has(x.path) && seen.add(x.path))
+    .sort((a, b) => a.path.localeCompare(b.path))
+    .map((x) => {
+      const d = lastmod(x.file)
+      return `  <url><loc>${xmlEsc(absUrl(x.path))}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`
+    })
   writeFileSync(
     join(SITE_DIR, 'sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable
-      .sort()
-      .map((p) => `  <url><loc>${SITE_URL}${p}</loc><lastmod>${today}</lastmod><priority>${pri(p)}</priority></url>`)
-      .join('\n')}\n</urlset>\n`
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join('\n')}\n</urlset>\n`
   )
 }
 writeFileSync(
@@ -557,6 +697,15 @@ writeFileSync(
 
 console.log(`Done: ${changed} page(s) updated from site-data.js (${products.length} product(s)).`)
 console.log(`Search: robots.txt written${SITE_URL ? `, sitemap.xml with ${indexable.length} pages` : ''}.`)
-if (!SITE_URL) console.log('  ! Set siteUrl in site-data.js to add sitemap.xml, canonical links and full link previews.')
-if (!(ANALYTICS.provider && ANALYTICS.id)) console.log('  ! Analytics is off: set analytics.provider and analytics.id in site-data.js to turn it on.')
+if (!SITE_URL) console.log('  ! Set seo.siteUrl in site-data.js to add sitemap.xml, canonical links and full link previews.')
+if (ANALYTICS.enabled === false) console.log('  ! Analytics is disabled (analytics.enabled: false).')
+else if (GTM_ID && !GTM_VALID) console.log(`  ! analytics.googleTagManagerId "${GTM_ID}" is not a valid GTM-XXXXXXX ID, so no tracking code was added.`)
+else if (!GTM_ID) console.log('  ! Analytics is off until analytics.googleTagManagerId is set in site-data.js.')
+else console.log(`Analytics: Google Tag Manager ${GTM_ID} on ${GTM_HOSTS.join(', ')}.`)
+const titles = new Map()
+for (const x of indexable) {
+  const t = (readFileSync(x.file, 'utf8').match(/<title>([^<]*)<\/title>/) || [])[1]
+  if (titles.has(t)) console.log(`  ! Duplicate <title> on ${x.path} and ${titles.get(t)}`)
+  else titles.set(t, x.path)
+}
 if (!C.whatsapp) console.log('  ! The WhatsApp button shows "coming soon" until contact.whatsapp is set.')

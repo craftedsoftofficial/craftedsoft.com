@@ -25,12 +25,13 @@ Every page lives in its own folder, so addresses are clean (`…/about/`, `…/p
 before you rely on them. Your business name, address, GSTIN, court city and grievance officer go in `legal` in
 `site-data.js`; the pages fill them in on the next build. The text itself lives in the HTML files under `legal/`.
 
-**Search and sharing:** the build writes `robots.txt`, `site.webmanifest` and, once `siteUrl` is set in
-`site-data.js`, `sitemap.xml` plus canonical links and full-size link-preview images (`assets/img/og/`). After the
-site is live, add it to Google Search Console and submit `sitemap.xml`.
+**Search and sharing:** `seo` in `site-data.js` drives page titles and descriptions (`seo.pages`, keyed by each
+page's `data-page`), canonical links, robots, Open Graph/Twitter tags, JSON-LD structured data, `sitemap.xml` and
+`robots.txt`. See `docs/analytics-and-seo.md` for Search Console.
 
-**Analytics:** set `analytics.provider` and `analytics.id` in `site-data.js` (Cloudflare Web Analytics is free and
-cookie-free). Clicks on Book a demo, Download and WhatsApp are reported as events where the service supports it.
+**Analytics:** Google Tag Manager only (`analytics.googleTagManagerId`); GA4 and Microsoft Clarity are set up inside
+GTM. `assets/js/main.js` pushes events (`click_demo`, `generate_lead`, `click_download`, …) to `window.dataLayer`
+through `window.CS_ANALYTICS.track()`. Setup steps: `docs/analytics-and-seo.md`.
 
 **WhatsApp button:** shown on every page. Put your number in `contact.whatsapp`; until then it explains that the
 line is coming soon and points to the contact form.

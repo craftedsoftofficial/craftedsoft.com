@@ -4,17 +4,82 @@
    updates by itself.
    ===================================================================== */
 window.CS_SITE = {
-  /* The website's public address, with a trailing slash, e.g. 'https://craftedsoft.in/' or
-     'https://<user>.github.io/<repo>/'. Needed for Google (sitemap.xml, canonical links) and for link
-     previews on WhatsApp/LinkedIn. Leave '' until the site is live; the build tells you what's missing. */
-  siteUrl: '',
+  /* Search engines and link previews. tools/build.mjs turns this into <title>, description, canonical,
+     robots, Open Graph / Twitter tags, JSON-LD, sitemap.xml and robots.txt. Run the build after editing.
+       siteUrl:  the preferred production address (https, www, trailing slash). Every canonical URL,
+                 sitemap entry and structured-data @id is built from it.
+       googleSiteVerification: the content="…" value of the Search Console HTML-tag method ('' = none;
+                 not needed if you verify with a DNS record instead).
+       pages:    per-page overrides, keyed by the page's <body data-page="…">. Anything left out falls back
+                 to the page's own <title> / <meta name="description"> and the defaults here.
+                 title, description, ogImage (path from the site root), robots ('index, follow' by default). */
+  seo: {
+    siteName: 'CraftedSoft',
+    // Live on GitHub Pages for now. When www.craftedsoft.com is connected (GitHub repo → Settings → Pages →
+    // Custom domain), change this to 'https://www.craftedsoft.com/' and rebuild.
+    siteUrl: 'https://craftedsoftofficial.github.io/craftedsoft.com/',
+    defaultTitle: 'CraftedSoft | Business Software Solutions',
+    defaultDescription: 'CraftedSoft develops billing, POS, inventory and custom business software for shops and restaurants in India.',
+    defaultImage: 'assets/img/og/craftedsoft.png',
+    locale: 'en_IN',
+    twitterCard: 'summary_large_image',
+    googleSiteVerification: 'a2pq9HVJdAvfmMZn22Q0_IjfTq9WjEcXGgLEQ5csCDE',
+    pages: {
+      home: {
+        title: 'Business Software Solutions for Shops & Restaurants | CraftedSoft',
+        description: 'Billing, inventory and custom business software for Indian shops and restaurants. Offline-first, GST-ready, set up and supported by the engineers who build it.'
+      },
+      about: {
+        title: 'About CraftedSoft | Software Development Company in India',
+        description: 'CraftedSoft is a software development company from India building billing, inventory and business software. We design, build, install and support everything ourselves.'
+      },
+      services: {
+        title: 'Custom Software Development for Shops & Restaurants | CraftedSoft',
+        description: 'Custom software development for Indian businesses: billing, inventory, GST and reports built around how you work, with installation, training and support included.'
+      },
+      products: {
+        title: 'Business Billing Software: ChitTill & Platera | CraftedSoft',
+        description: 'Ready-made business billing software from CraftedSoft: ChitTill for clothing stores and Platera for restaurants. Offline, GST-ready, with a free trial.'
+      },
+      'product-chittill': {
+        title: 'ChitTill – Retail Billing & Inventory Software for Clothing Stores | CraftedSoft',
+        description: 'ChitTill is offline retail billing and inventory software for clothing and men’s wear shops in India: sizes and colours, GST, offers, loyalty, barcode labels and day close.',
+        ogImage: 'assets/img/og/chittill.png'
+      },
+      'product-platera': {
+        title: 'Platera – Restaurant POS & Billing Software with KOT | CraftedSoft',
+        description: 'Platera is offline restaurant POS and billing software for India: tables and KOTs, a kitchen screen, a captain app for waiters, table QR ordering and restaurant GST.',
+        ogImage: 'assets/img/og/platera.png'
+      },
+      contact: {
+        title: 'Contact CraftedSoft | Book a Free Demo',
+        description: 'Contact CraftedSoft to book a free demo, ask for a quote or tell us about the software you need. You talk directly with the engineers who build it.'
+      }
+    },
+    /* Services described on services/index.html, published as Schema.org Service entries on that page.
+       Keep these in step with the visible text on the page. */
+    services: [
+      { name: 'Custom software development', description: 'Billing, inventory, GST and business software designed and built around how your business works.' },
+      { name: 'Software installation and training', description: 'Installation at your shop, data moved over, printers and scanners set up and staff trained.' },
+      { name: 'Software support', description: 'Ongoing support from the engineers who built your software.' }
+    ]
+  },
 
-  /* Visitor analytics. Leave provider '' for none (default).
-       'cloudflare' → id = the Web Analytics token   (free, no cookies; recommended)
-       'plausible'  → id = your site domain           (paid, no cookies)
-       'ga4'        → id = 'G-XXXXXXXXXX'              (free, uses cookies)
-     Clicks on Book a demo, Download and WhatsApp are reported as events where the provider supports it. */
-  analytics: { provider: '', id: '' },
+  /* Analytics, all through Google Tag Manager (GA4 and Microsoft Clarity are added as tags inside GTM, not here).
+       enabled:            false removes the GTM snippet from every page.
+       googleTagManagerId: 'GTM-XXXXXXX'. Until a real ID is set, no tracking code is output.
+       googleAnalyticsId / clarityId: for reference only (they are configured inside GTM); not used by the build.
+       hosts:              GTM loads only on these hostnames, so local previews and staging copies are never counted.
+                           Defaults to the host of seo.siteUrl.
+     Events (click_demo, generate_lead, …) are pushed to window.dataLayer by assets/js/main.js; see
+     docs/analytics-and-seo.md for the GTM triggers and tags. */
+  analytics: {
+    enabled: true,
+    googleTagManagerId: 'GTM-N9ND7WPC',
+    googleAnalyticsId: 'G-G38G8WM7EZ',
+    clarityId: '',
+    hosts: ['craftedsoftofficial.github.io', 'www.craftedsoft.com']
+  },
 
   /* Colour scheme. The site's layout is fixed; its colours come from a scheme.
      scheme:  the default for every visitor ('violet' = the CraftedSoft brand colours, same as the logo).
