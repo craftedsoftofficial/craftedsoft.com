@@ -26,29 +26,29 @@ window.CS_SITE = {
     googleSiteVerification: 'a2pq9HVJdAvfmMZn22Q0_IjfTq9WjEcXGgLEQ5csCDE',
     pages: {
       home: {
-        title: 'Business Software Solutions for Shops & Restaurants | CraftedSoft',
-        description: 'Billing, inventory and custom business software for Indian shops and restaurants. Offline-first, GST-ready, set up and supported by the engineers who build it.'
+        title: 'Business Software for Shops & Restaurants | CraftedSoft',
+        description: 'Billing, inventory and custom business software for Indian shops and restaurants. Offline-first, GST-ready, set up and supported by our own engineers.'
       },
       about: {
         title: 'About CraftedSoft | Software Development Company in India',
-        description: 'CraftedSoft is a software development company from India building billing, inventory and business software. We design, build, install and support everything ourselves.'
+        description: 'CraftedSoft is a software development company in India building billing, inventory and business software. We design, build, install and support it all.'
       },
       services: {
-        title: 'Custom Software Development for Shops & Restaurants | CraftedSoft',
-        description: 'Custom software development for Indian businesses: billing, inventory, GST and reports built around how you work, with installation, training and support included.'
+        title: 'Custom Software Development Services | CraftedSoft',
+        description: 'Custom software development for Indian businesses: billing, inventory, GST and reports built around how you work, with installation, training and support.'
       },
       products: {
         title: 'Business Billing Software: ChitTill & Platera | CraftedSoft',
         description: 'Ready-made business billing software from CraftedSoft: ChitTill for clothing stores and Platera for restaurants. Offline, GST-ready, with a free trial.'
       },
       'product-chittill': {
-        title: 'ChitTill – Retail Billing & Inventory Software for Clothing Stores | CraftedSoft',
-        description: 'ChitTill is offline retail billing and inventory software for clothing and men’s wear shops in India: sizes and colours, GST, offers, loyalty, barcode labels and day close.',
+        title: 'ChitTill: Retail Billing & Inventory Software | CraftedSoft',
+        description: 'ChitTill is offline retail billing and inventory software for clothing stores in India: sizes and colours, GST, offers, loyalty, barcode labels, day close.',
         ogImage: 'assets/img/og/chittill.png'
       },
       'product-platera': {
-        title: 'Platera – Restaurant POS & Billing Software with KOT | CraftedSoft',
-        description: 'Platera is offline restaurant POS and billing software for India: tables and KOTs, a kitchen screen, a captain app for waiters, table QR ordering and restaurant GST.',
+        title: 'Platera: Restaurant POS & Billing Software | CraftedSoft',
+        description: 'Platera is offline restaurant POS and billing software: tables and KOTs, a kitchen screen, a captain app for waiters, table QR ordering and restaurant GST.',
         ogImage: 'assets/img/og/platera.png'
       },
       contact: {
@@ -121,7 +121,7 @@ window.CS_SITE = {
     jurisdiction: '',                // city for courts, e.g. 'Coimbatore, Tamil Nadu'
     grievanceOfficer: '',            // name of the person who handles privacy/grievance requests
     grievanceEmail: '',              // defaults to contact.email when empty
-    updated: '14 November 2026'      // "last updated" date shown on every legal page
+    updated: '21 November 2026'      // "last updated" date shown on every legal page
   },
 
   /* Products, in display order. The first `featured: true` product gets the

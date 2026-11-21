@@ -408,8 +408,12 @@ const structuredData = (page, m) => {
       })
     }
   }
-  // Organization is referenced by @id from every page; define it once per page so each page's graph is self-contained.
-  if (page !== 'home') graph.push({ '@type': 'Organization', '@id': ORG_ID, name: L.businessName || SITE_NAME, url: SITE_URL })
+  // Organization and WebSite are referenced by @id from every page; define them once per page (short form away from
+  // the home page) so each page's graph is self-contained.
+  if (page !== 'home') {
+    graph.push({ '@type': 'WebSite', '@id': WEBSITE_ID, url: SITE_URL, name: SITE_NAME })
+    graph.push({ '@type': 'Organization', '@id': ORG_ID, name: L.businessName || SITE_NAME, url: SITE_URL })
+  }
   return graph
 }
 
@@ -619,6 +623,7 @@ const stamp = (html) =>
 
 let changed = 0
 const indexable = []
+const built = [] // every page as written, for the checks at the end
 for (const file of htmlFiles(SITE_DIR)) {
   const depth = relative(SITE_DIR, file).split(sep).length - 1
   const R = '../'.repeat(depth)
@@ -664,6 +669,7 @@ for (const file of htmlFiles(SITE_DIR)) {
   // Sitemap: real pages only (they have a generated head), indexable, canonical to themselves, not the 404 page.
   const m = pageMeta(file, out, page)
   if (/<!-- build:head -->/.test(out) && !m.noindex && page !== '404' && m.canonicalPath === m.path) indexable.push({ path: m.path, file })
+  built.push({ file, rel: relative(SITE_DIR, file).split(sep).join('/'), page, html: out, meta: m, generated: /<!-- build:head -->/.test(out) })
 }
 
 /* ---------- Search engine files ---------- */
@@ -702,10 +708,152 @@ if (ANALYTICS.enabled === false) console.log('  ! Analytics is disabled (analyti
 else if (GTM_ID && !GTM_VALID) console.log(`  ! analytics.googleTagManagerId "${GTM_ID}" is not a valid GTM-XXXXXXX ID, so no tracking code was added.`)
 else if (!GTM_ID) console.log('  ! Analytics is off until analytics.googleTagManagerId is set in site-data.js.')
 else console.log(`Analytics: Google Tag Manager ${GTM_ID} on ${GTM_HOSTS.join(', ')}.`)
-const titles = new Map()
-for (const x of indexable) {
-  const t = (readFileSync(x.file, 'utf8').match(/<title>([^<]*)<\/title>/) || [])[1]
-  if (titles.has(t)) console.log(`  ! Duplicate <title> on ${x.path} and ${titles.get(t)}`)
-  else titles.set(t, x.path)
-}
 if (!C.whatsapp) console.log('  ! The WhatsApp button shows "coming soon" until contact.whatsapp is set.')
+
+/* ---------- SEO & analytics checks on the pages just written ----------
+   Errors stop the build with exit code 1 (fix them before deploying); warnings are advice. */
+{
+  const errors = []
+  const warnings = []
+  const err = (where, msg) => errors.push(`${where}: ${msg}`)
+  const warn = (where, msg) => warnings.push(`${where}: ${msg}`)
+  const all = (html, re) => [...html.matchAll(re)]
+  const attr = (html, re) => (html.match(re) || [])[1]
+  const head = (html) => (html.match(/<head>([\s\S]*?)<\/head>/) || [])[1] || ''
+  const seenTitles = new Map()
+  const seenDescs = new Map()
+  const verifyToken = String(SEO.googleSiteVerification || '').trim()
+
+  for (const p of built) {
+    const h = head(p.html)
+    const where = p.rel
+    const indexablePage = p.generated && !p.meta.noindex && p.page !== '404'
+    const count = (re) => all(p.html, re).length
+
+    // Analytics: never a direct GA4 install; GTM exactly once (script + noscript) on indexable pages, nowhere else twice.
+    if (/googletagmanager\.com\/gtag\/js|gtag\(\s*['"]config['"]/.test(p.html)) err(where, 'direct GA4 gtag.js found; GA4 must only run through GTM (duplicate page views)')
+    const gtmScripts = count(/googletagmanager\.com\/gtm\.js/g)
+    const gtmFrames = count(/googletagmanager\.com\/ns\.html\?id=/g)
+    if (gtmScripts > 1 || gtmFrames > 1) err(where, `GTM installed more than once (script ×${gtmScripts}, noscript ×${gtmFrames})`)
+    if (indexablePage && GTM_ON) {
+      if (gtmScripts !== 1) err(where, 'GTM <script> missing from <head>')
+      else if (!/googletagmanager\.com\/gtm\.js/.test(h)) err(where, 'GTM <script> is not inside <head>')
+      if (gtmFrames !== 1) err(where, 'GTM <noscript> iframe missing')
+      else if (!/<body\b[^>]*>\s*<!-- build:gtm-body -->\s*<noscript><iframe src="https:\/\/www\.googletagmanager\.com\/ns\.html/.test(p.html)) err(where, 'GTM <noscript> is not straight after <body>')
+      if (!h.includes(JSON.stringify(GTM_ID)) || !p.html.includes(`ns.html?id=${GTM_ID}`)) err(where, `GTM container ${GTM_ID} not found in both snippets`)
+    }
+    if (!GTM_ON && (gtmScripts || gtmFrames)) err(where, 'GTM code present although analytics is off')
+
+    // Search Console verification: exactly once, on the home page only.
+    const verifs = count(/<meta name="google-site-verification"/g)
+    if (verifs > 1) err(where, `google-site-verification tag ×${verifs} (must be exactly 1)`)
+    if (p.page === 'home' && verifyToken && verifs !== 1) err(where, 'google-site-verification tag missing from the home page')
+    if (p.page === 'home' && verifyToken && verifs === 1 && attr(h, /<meta name="google-site-verification" content="([^"]*)"/) !== verifyToken) err(where, 'google-site-verification token differs from seo.googleSiteVerification')
+    if (p.page !== 'home' && verifs) err(where, 'google-site-verification tag belongs on the home page only')
+
+    if (!p.generated) continue // legacy redirect stubs and helper files carry no generated head
+    // Basics on every generated page (noindex ones included).
+    const titles = all(h, /<title>([^<]*)<\/title>/g)
+    const descs = all(h, /<meta name="description" content="([^"]*)"/g)
+    const canons = all(h, /<link rel="canonical" href="([^"]*)"/g)
+    const robots = all(h, /<meta name="robots" content="([^"]*)"/g)
+    if (titles.length !== 1 || !titles[0]?.[1].trim()) err(where, titles.length ? `<title> ×${titles.length}` : '<title> missing')
+    if (descs.length !== 1 || !descs[0]?.[1].trim()) err(where, descs.length ? `meta description ×${descs.length}` : 'meta description missing')
+    if (canons.length > 1) err(where, `canonical ×${canons.length}`)
+    if (robots.length > 1) err(where, `meta robots ×${robots.length}`)
+    if (!/<html lang="[a-z]{2}/.test(p.html)) err(where, '<html lang> missing')
+    if (!/<meta name="viewport" content="width=device-width/.test(h)) err(where, 'viewport meta missing')
+    if (!indexablePage) {
+      if (canons.length) warn(where, 'noindex page has a canonical link')
+      continue
+    }
+
+    // Indexable pages: canonical, social tags, unique copy, structured data.
+    const title = unesc(titles[0]?.[1] || '').trim()
+    const desc = unesc(descs[0]?.[1] || '').trim()
+    if (seenTitles.has(title)) err(where, `same <title> as ${seenTitles.get(title)}`)
+    else seenTitles.set(title, where)
+    if (desc && seenDescs.has(desc)) err(where, `same meta description as ${seenDescs.get(desc)}`)
+    else seenDescs.set(desc, where)
+    if (title.length > 60) warn(where, `title is ${title.length} characters (Google shows about 60)`)
+    if (desc.length > 155 || (desc && desc.length < 70)) warn(where, `meta description is ${desc.length} characters (aim for 70–155)`)
+
+    if (SITE_URL) {
+      const canon = canons[0]?.[1] || ''
+      const expected = absUrl(p.meta.canonicalPath)
+      if (!canon) err(where, 'canonical link missing')
+      else if (!canon.startsWith(SITE_URL)) err(where, `canonical ${canon} is not on ${SITE_URL}`)
+      else if (canon !== expected) err(where, `canonical ${canon} should be ${expected}`)
+      const og = (prop) => attr(h, new RegExp(`<meta property="og:${prop}" content="([^"]*)"`))
+      for (const prop of ['title', 'description', 'image', 'url', 'type', 'site_name', 'locale']) if (!og(prop)) err(where, `og:${prop} missing`)
+      if (og('url') && og('url') !== canon) err(where, 'og:url differs from the canonical URL')
+      if (og('image') && !/^https:\/\//.test(unesc(og('image')))) err(where, 'og:image must be an absolute https URL')
+      const ogFile = og('image') && unesc(og('image')).startsWith(SITE_URL) ? unesc(og('image')).slice(SITE_URL.length) : ''
+      if (ogFile && !existsSync(join(SITE_DIR, ogFile))) err(where, `og:image file ${ogFile} does not exist`)
+      if (!/<meta name="twitter:card" content="[^"]+"/.test(h)) err(where, 'twitter:card missing')
+    }
+
+    // JSON-LD: valid JSON, schema.org context, unique @ids, every {"@id": …} reference defined on the same page.
+    const blocks = all(h, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)
+    if (SITE_URL && !blocks.length) warn(where, 'no JSON-LD structured data')
+    for (const b of blocks) {
+      let data
+      try { data = JSON.parse(b[1]) } catch (e) { err(where, `invalid JSON-LD (${e.message})`); continue }
+      if (data['@context'] !== 'https://schema.org') err(where, 'JSON-LD @context must be https://schema.org')
+      const nodes = Array.isArray(data['@graph']) ? data['@graph'] : [data]
+      const ids = new Map()
+      for (const n of nodes) {
+        if (!n || !n['@type']) err(where, 'JSON-LD node without @type')
+        if (n?.['@id']) ids.set(n['@id'], (ids.get(n['@id']) || 0) + 1)
+        if (/aggregateRating|review|offers/.test(Object.keys(n || {}).join(' '))) warn(where, `JSON-LD ${n['@type']} has ratings/reviews/offers: make sure they are real and visible on the page`)
+      }
+      for (const [id, n] of ids) if (n > 1) err(where, `JSON-LD @id ${id} defined ${n} times`)
+      const refs = []
+      const walk = (v, top) => {
+        if (Array.isArray(v)) return v.forEach((x) => walk(x, false))
+        if (!v || typeof v !== 'object') return
+        if (!top && Object.keys(v).length === 1 && v['@id']) refs.push(v['@id'])
+        for (const x of Object.values(v)) walk(x, false)
+      }
+      nodes.forEach((n) => walk(n, true))
+      for (const r of refs) if (!ids.has(r)) err(where, `JSON-LD references ${r}, which is not defined on the page`)
+      if (SITE_URL) for (const id of ids.keys()) if (!id.startsWith(SITE_URL)) err(where, `JSON-LD @id ${id} is not on ${SITE_URL}`)
+    }
+  }
+
+  // Sitemap and robots.txt, read back from disk.
+  if (SITE_URL) {
+    const xml = readFileSync(join(SITE_DIR, 'sitemap.xml'), 'utf8')
+    if (!/^<\?xml version="1\.0" encoding="UTF-8"\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">[\s\S]*<\/urlset>\s*$/.test(xml)) err('sitemap.xml', 'not a well-formed <urlset> document')
+    const locs = all(xml, /<loc>([^<]*)<\/loc>/g).map((x) => unesc(x[1]))
+    if (!locs.length) err('sitemap.xml', 'no URLs')
+    const byUrl = new Map(built.filter((p) => p.generated).map((p) => [absUrl(p.meta.path), p]))
+    const seen = new Set()
+    for (const loc of locs) {
+      if (seen.has(loc)) err('sitemap.xml', `duplicate URL ${loc}`)
+      seen.add(loc)
+      let u
+      try { u = new URL(loc) } catch (e) { err('sitemap.xml', `invalid URL ${loc}`); continue }
+      if (u.protocol !== 'https:') err('sitemap.xml', `not https: ${loc}`)
+      if (!loc.startsWith(SITE_URL)) err('sitemap.xml', `${loc} is not on ${SITE_URL}`)
+      if (u.search || u.hash) err('sitemap.xml', `${loc} has a query or fragment`)
+      const p = byUrl.get(loc)
+      if (!p) err('sitemap.xml', `${loc} has no matching page`)
+      else if (p.meta.noindex) err('sitemap.xml', `${loc} is noindex and must not be listed`)
+      else if (p.page === '404') err('sitemap.xml', `${loc} is the 404 page`)
+      else if (absUrl(p.meta.canonicalPath) !== loc) err('sitemap.xml', `${loc} is not its own canonical URL`)
+    }
+    for (const x of indexable) if (!seen.has(absUrl(x.path))) err('sitemap.xml', `indexable page ${absUrl(x.path)} is missing`)
+    const robotsTxt = readFileSync(join(SITE_DIR, 'robots.txt'), 'utf8')
+    if (!robotsTxt.includes(`Sitemap: ${SITE_URL}sitemap.xml`)) err('robots.txt', 'Sitemap line missing or wrong')
+    if (/^Disallow:\s*\/\s*$/m.test(robotsTxt)) err('robots.txt', 'blocks the whole site')
+    if (/^Disallow:.*\/(assets|css|js)\b/m.test(robotsTxt)) err('robots.txt', 'blocks CSS/JS/images')
+  } else warn('site-data.js', 'seo.siteUrl is empty, so canonical, sitemap and Open Graph URL checks were skipped')
+
+  for (const w of warnings) console.log(`  ! warning  ${w}`)
+  if (errors.length) {
+    for (const e of errors) console.error(`  ✗ error    ${e}`)
+    console.error(`\nSEO/analytics checks: ${errors.length} error(s), ${warnings.length} warning(s). Fix the errors before deploying.`)
+    process.exitCode = 1
+  } else console.log(`SEO/analytics checks: passed on ${built.filter((p) => p.generated).length} pages${warnings.length ? ` (${warnings.length} warning(s))` : ''}.`)
+}
