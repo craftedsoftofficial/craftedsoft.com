@@ -341,10 +341,13 @@
   const PAGE = document.body.dataset.page || ''
   const PAGE_TYPE = PAGE.startsWith('product-') ? 'product' : PAGE.startsWith('legal') ? 'legal' : PAGE || 'other'
   const PAGE_PRODUCT = (SITE.products || []).find((p) => PAGE === `product-${p.slug}`)
+  // GTM keeps every dataLayer key until it is overwritten, so each event first clears all of these;
+  // otherwise e.g. a click_email would inherit product_name from an earlier click_download.
+  const EVENT_PARAMS = ['product_name', 'product_category', 'button_location', 'link_type', 'search_term', 'form_name', 'lead_type', 'lead_method']
   window.CS_ANALYTICS = window.CS_ANALYTICS || {
     track(eventName, params = {}) {
       try {
-        const clean = {}
+        const clean = Object.fromEntries(EVENT_PARAMS.map((k) => [k, undefined]))
         for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') clean[k] = v
         window.dataLayer.push({ ...clean, event: eventName })
       } catch (e) { /* never let analytics break the page */ }
