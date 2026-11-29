@@ -38,18 +38,18 @@ window.CS_SITE = {
         description: 'Custom software development for Indian businesses: billing, inventory, GST and reports built around how you work, with installation, training and support.'
       },
       products: {
-        title: 'Business Billing Software: ChitTill & Platera | CraftedSoft',
-        description: 'Ready-made business billing software from CraftedSoft: ChitTill for clothing stores and Platera for restaurants. Offline, GST-ready, with a free trial.'
+        title: 'Business Billing Software: ChitTill & Platella | CraftedSoft',
+        description: 'Ready-made business billing software from CraftedSoft: ChitTill for clothing stores and Platella for restaurants. Offline, GST-ready, with a free trial.'
       },
       'product-chittill': {
         title: 'ChitTill: Retail Billing & Inventory Software | CraftedSoft',
         description: 'ChitTill is offline retail billing and inventory software for clothing stores in India: sizes and colours, GST, offers, loyalty, barcode labels, day close.',
         ogImage: 'assets/img/og/chittill.png'
       },
-      'product-platera': {
-        title: 'Platera: Restaurant POS & Billing Software | CraftedSoft',
-        description: 'Platera is offline restaurant POS and billing software: tables and KOTs, a kitchen screen, a captain app for waiters, table QR ordering and restaurant GST.',
-        ogImage: 'assets/img/og/platera.png'
+      'product-platella': {
+        title: 'Platella: Restaurant POS & Billing Software | CraftedSoft',
+        description: 'Platella is offline restaurant POS and billing software: tables and KOTs, a kitchen screen, a captain app for waiters, table QR ordering and GST.',
+        ogImage: 'assets/img/og/platella.png'
       },
       contact: {
         title: 'Contact CraftedSoft | Book a Free Demo',
@@ -175,8 +175,8 @@ window.CS_SITE = {
       url: 'products/chittill/'
     },
     {
-      slug: 'platera',
-      name: 'Platera',
+      slug: 'platella',
+      name: 'Platella',
       tagline: 'Billing made for restaurants',
       summary:
         'Offline billing for restaurants, cafés, bakeries and bars: tables and KOTs, a kitchen screen, waiters ordering on their phones, table QR ordering and restaurant GST.',
@@ -189,9 +189,9 @@ window.CS_SITE = {
       isNew: true, // shows a "New" badge on its card
       status: 'available',
       platform: 'Windows desktop',
-      icon: 'assets/img/platera/platera-icon.webp',
-      image: 'assets/img/platera/tables-sm.webp',
-      imageDark: 'assets/img/platera/dark-tables-sm.webp',
+      icon: 'assets/img/platella/platella-icon.webp',
+      image: 'assets/img/platella/tables-sm.webp',
+      imageDark: 'assets/img/platella/dark-tables-sm.webp',
       tags: ['Tables & KOTs', 'Kitchen screen', 'QR ordering'],
       highlights: [
         { icon: 'grid', title: 'Tables & KOTs', text: 'Every table’s status, KOTs per kitchen station, move, merge and split.' },
@@ -206,13 +206,13 @@ window.CS_SITE = {
       // Direct link to the installer on GitHub Releases (starts the download).
       // For a new version: upload the new setup file to a new release, then update url, version and size here.
       download: {
-        url: 'https://github.com/craftedsoftofficial/platera-releases/releases/download/v0.1.0/Platera-Setup.exe',
+        url: 'https://github.com/craftedsoftofficial/platella-releases/releases/download/v0.1.0/Platella-Setup.exe',
         label: 'Download for Windows',
         version: 'v0.1.0',
         platform: 'Windows 10 & 11 · 64-bit',
         size: '121 MB'
       },
-      url: 'products/platera/'
+      url: 'products/platella/'
     }
     /* To add another product, copy one of the entries above, give it its own slug, images and page. */
   ]

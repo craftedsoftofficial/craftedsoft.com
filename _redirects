@@ -4,3 +4,6 @@
 /products.html            /products/            301
 /contact.html             /contact/             301
 /products/chittill.html   /products/chittill/   301
+# Platera was renamed Platella (November 2026). On GitHub Pages, products/platera/index.html does the same job.
+/products/platera/*       /products/platella/:splat   301
+/products/platera         /products/platella/         301

@@ -32,7 +32,8 @@
   }
   const PRODUCT_WORDS = {
     chittill: ['chittill', 'chit till', 'chit-till', 'clothing', 'apparel', 'garment', 'textile', 'mens wear', "men's wear", 'boutique', 'fashion', 'cloth'],
-    platera: ['platera', 'restaurant', 'cafe', 'café', 'bakery', 'bar ', 'hotel', 'kot', 'kitchen', 'waiter', 'captain', 'dhaba', 'food']
+    // 'platera': Platella's name until November 2026, so visitors who know the old name still get its answers.
+    platella: ['platella', 'platera', 'restaurant', 'cafe', 'café', 'bakery', 'bar ', 'hotel', 'kot', 'kitchen', 'waiter', 'captain', 'dhaba', 'food']
   }
   const norm = (s) => ' ' + String(s).toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9%₹'\s-]/g, ' ').replace(/\s+/g, ' ').trim() + ' '
   const stem = (w) => w.replace(/(ies)$/, 'y').replace(/(es|s)$/, '').replace(/(ing)$/, '')
@@ -65,9 +66,9 @@
   }
   const fuzzyHas = (toks, key) => { for (const w of toks) if (near(w, key)) return true; return false }
   // Product names and industries say WHICH product a question is about, not WHAT it asks.
-  // They only pick an entry when no real topic word matched (e.g. "tell me about Platera").
+  // They only pick an entry when no real topic word matched (e.g. "tell me about Platella").
   const CONTEXT_WORDS = new Set(['chittill', 'chit till', 'chit-till', 'clothing', 'apparel', 'garment', 'garments', 'textile', 'textiles', 'mens wear', 'boutique', 'fashion', 'cloth',
-    'platera', 'restaurant', 'restaurants', 'cafe', 'café', 'cafes', 'bakery', 'bakeries', 'hotel', 'dhaba', 'food', 'canteen', 'mess'])
+    'platella', 'platera', 'restaurant', 'restaurants', 'cafe', 'café', 'cafes', 'bakery', 'bakeries', 'hotel', 'dhaba', 'food', 'canteen', 'mess'])
   const detectProduct = (text) => {
     const t = norm(text)
     const toks = t.trim().split(' ')
@@ -115,7 +116,7 @@
     const toks = tokens(text)
     const product = detectProduct(text)
     const all = KB.entries.map((e) => ({ e, ...score(e, text, toks, product) }))
-    // Prefer entries whose topic matched; fall back to product-only matches ("What is Platera?").
+    // Prefer entries whose topic matched; fall back to product-only matches ("What is Platella?").
     let ranked = all.filter((x) => x.topic > 0).map((x) => ({ e: x.e, s: x.topic + x.ctx + x.boost }))
     if (!ranked.length) ranked = all.filter((x) => x.ctx > 0).map((x) => ({ e: x.e, s: 2 * x.ctx + x.boost }))
     ranked.sort((a, b) => b.s - a.s)

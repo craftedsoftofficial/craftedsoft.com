@@ -15,7 +15,7 @@ Every page lives in its own folder, so addresses are clean (`…/about/`, `…/p
 | About (who we are, our commitments) | `/about/` | `about/index.html` |
 | Services (what we build, how we work) | `/services/` | `services/index.html` |
 | Products (one door per product; a carousel once they don't all fit) | `/products/` | `products/index.html` |
-| ChitTill · Platera product pages | `/products/chittill/` · `/products/platera/` | `products/<name>/index.html` |
+| ChitTill · Platella product pages | `/products/chittill/` · `/products/platella/` | `products/<name>/index.html` |
 | Contact | `/contact/` | `contact/index.html` |
 | Legal centre | `/legal/` | `legal/index.html` |
 | Privacy Policy · Terms · Licence & Pricing · Refunds · Delivery | `/legal/privacy/` … | `legal/<page>/index.html` |
@@ -85,15 +85,15 @@ The chat button (bottom right of every page; the panel opens to its left) answer
 types leaves their device. To add or change an answer, edit an entry (no rebuild needed for text changes):
 
 ```js
-{ id: 'pl-delivery', q: 'Does Platera do home delivery?', product: 'platera',
+{ id: 'pl-delivery', q: 'Does Platella do home delivery?', product: 'platella',
   keys: ['delivery', 'home delivery', 'parcel', 'takeaway'],
-  a: "Yes. ... <a href='{R}products/platera/'>See Platera</a>",
+  a: "Yes. ... <a href='{R}products/platella/'>See Platella</a>",
   next: ['pl-aggregator', 'pricing'] },
 ```
 
 - `q` is shown as a suggestion chip; `keys` are the words and phrases that trigger it (phrases count more).
-- `product` (optional) ties the answer to `chittill` or `platera`. On a product page, or after the visitor
-  mentions a product, that product's answers win (so "trial" on the Platera page gives the Platera trial).
+- `product` (optional) ties the answer to `chittill` or `platella`. On a product page, or after the visitor
+  mentions a product, that product's answers win (so "trial" on the Platella page gives the Platella trial).
 - `a` is HTML. `{R}` becomes the path to the site root; `{email}`, `{hours}` and `{whatsapp}` come from
   `contact` in site-data.js.
 - `next` lists the ids offered as follow-up chips. `topics` sets the first chips per page, `welcome` and

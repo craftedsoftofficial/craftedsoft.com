@@ -5,7 +5,7 @@
 .f-card--l { left: -7%; bottom: 30px; width: 38%; transform: translateZ(150px) rotateZ(-3deg); animation-delay: -2s; }
 .f-card--r { right: -3%; top: -10px; width: 26%; transform: translateZ(130px) rotateZ(2deg); animation-delay: -4s; }
 .f-chip--t { left: 14%; top: 4px; transform: translateZ(80px); }
-body[data-page='product-platera'] .f-stat { right: auto; left: 52%; top: auto; bottom: 10px; transform: translateZ(110px); }
+body[data-page='product-platella'] .f-stat { right: auto; left: 52%; top: auto; bottom: 10px; transform: translateZ(110px); }
 
 /* Plans */
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
@@ -26,5 +26,5 @@ body[data-page='product-platera'] .f-stat { right: auto; left: 52%; top: auto; b
 @media (max-width: 760px) {
   .f-card--l { width: 44%; left: 0; bottom: 8px; transform: translateZ(60px) rotateZ(-3deg); }
   .f-card--r, .f-chip--t { display: none; }
-  body[data-page='product-platera'] .f-stat { left: auto; right: 4%; }
+  body[data-page='product-platella'] .f-stat { left: auto; right: 4%; }
 }
