@@ -852,6 +852,11 @@ body[data-page='product-platella'] .f-stat { right: auto; left: 52%; top: auto; 
 .plan .ticks { margin-bottom: 1.6rem; font-size: 0.95rem; }
 .plan-cta { margin-top: auto; }
 .plan-cta .btn { width: 100%; }
+.plans--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.plans--4 .plan { padding: 1.8rem 1.4rem; }
+@media (max-width: 1240px) {
+  .plans--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 @media (max-width: 1020px) {
   .plans { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
