@@ -19,9 +19,11 @@
   --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --radius: 22px;
   --header-h: 76px;
-  /* Page width: fills wide screens (up to 1760 px) with a side gutter that grows with the screen. */
+  /* Page width: a centred column that grows gently with the screen (about 1270 px on a 1920 monitor, 1440 px at
+     most), so big monitors don't stretch sections, cards and lines of text across the whole screen. Laptops and
+     phones are narrower than that and just keep the side gutter. */
   --gutter: clamp(16px, 4vw, 72px);
-  --wrap: min(1760px, calc(100% - 2 * var(--gutter)));
+  --wrap: min(clamp(1240px, 66vw, 1440px), calc(100% - 2 * var(--gutter)));
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --wa: #25d366;
   --mx: 0;
@@ -476,7 +478,8 @@ body:has(.help.is-open) .wa-fab { opacity: 0; pointer-events: none; }
 .prod-id small { display: block; font-size: 0.85rem; color: var(--muted); }
 
 /* 3D stage: a laptop and floating cards that follow the pointer */
-.stage { position: relative; height: clamp(560px, 38vw, 720px); perspective: 1600px; perspective-origin: 50% 40%; }
+/* Height follows the page width (not the screen), so the laptop and its floating cards keep their places on big monitors. */
+.stage { position: relative; height: clamp(500px, calc(var(--wrap) * 0.42), 640px); perspective: 1600px; perspective-origin: 50% 40%; }
 .floor { position: absolute; left: -30%; right: -30%; bottom: -80px; height: 460px; background-image: linear-gradient(var(--floor-line) 1px, transparent 1px), linear-gradient(90deg, var(--floor-line) 1px, transparent 1px); background-size: 56px 56px; transform: rotateX(76deg); transform-origin: 50% 100%; -webkit-mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 65%); mask-image: radial-gradient(ellipse at 50% 100%, #000 10%, transparent 65%); animation: floor 9s linear infinite; }
 @keyframes floor { to { background-position: 0 56px; } }
 .scene { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(calc(8deg + var(--my) * -6deg)) rotateY(calc(-16deg + var(--mx) * 10deg)); transition: transform 0.6s var(--ease); }
@@ -638,7 +641,7 @@ kbd { display: inline-grid; place-items: center; min-width: 30px; height: 28px; 
 .about-mark .logo-mark { height: 104px; background: linear-gradient(135deg, #fff 15%, color-mix(in oklab, var(--c3) 70%, #fff)); }
 .about-mark .logo-word { height: 27px; color: #fff; }
 .about h2 { font-size: clamp(1.8rem, 3.4vw, 2.7rem); }
-.about p { margin-top: 1rem; color: var(--text-2); font-size: 1.05rem; }
+.about p { margin-top: 1rem; max-width: 64ch; color: var(--text-2); font-size: 1.05rem; }
 .about p + p { margin-top: 0.8rem; }
 .about b { color: var(--text); }
 .divisions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }

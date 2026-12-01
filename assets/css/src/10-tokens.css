@@ -11,9 +11,11 @@
   --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --radius: 22px;
   --header-h: 76px;
-  /* Page width: fills wide screens (up to 1760 px) with a side gutter that grows with the screen. */
+  /* Page width: a centred column that grows gently with the screen (about 1270 px on a 1920 monitor, 1440 px at
+     most), so big monitors don't stretch sections, cards and lines of text across the whole screen. Laptops and
+     phones are narrower than that and just keep the side gutter. */
   --gutter: clamp(16px, 4vw, 72px);
-  --wrap: min(1760px, calc(100% - 2 * var(--gutter)));
+  --wrap: min(clamp(1240px, 66vw, 1440px), calc(100% - 2 * var(--gutter)));
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --wa: #25d366;
   --mx: 0;
