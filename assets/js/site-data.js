@@ -212,9 +212,9 @@ window.CS_SITE = {
       // Direct link to the installer on GitHub Releases (starts the download).
       // For a new version: upload the new setup file to a new release, then update url, version and size here.
       download: {
-        url: 'https://github.com/craftedsoftofficial/platella-releases/releases/download/v0.1.0/Platella-Setup.exe',
+        url: 'https://github.com/craftedsoftofficial/platella-releases/releases/download/v0.1.0/Platella-Setup.exe', // this release now holds the 0.2.1 installer
         label: 'Download for Windows',
-        version: 'v0.1.0',
+        version: 'v0.2.1',
         platform: 'Windows 10 & 11 · 64-bit',
         size: '121 MB'
       },
@@ -253,9 +253,9 @@ window.CS_SITE = {
       // Direct link to the installer on GitHub Releases (starts the download).
       // For a new version: upload the new setup file to a new release, then update url, version and size here.
       download: {
-        url: 'https://github.com/craftedsoftofficial/kiravo-releases/releases/download/v0.1.0/Kiravo-Setup.exe',
+        url: 'https://github.com/craftedsoftofficial/kiravo-releases/releases/download/v0.1.1/Kiravo-Setup.exe',
         label: 'Download for Windows',
-        version: 'v0.1.0',
+        version: 'v0.1.1',
         platform: 'Windows 10 & 11 · 64-bit',
         size: '118 MB'
       },
