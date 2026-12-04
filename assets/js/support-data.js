@@ -70,7 +70,7 @@ window.CS_SUPPORT = {
       a: "Of course. Book a <b>free 20-minute demo</b>, at your shop or online. We set it up with products or dishes like yours and answer every question. <a href='{R}contact/?interest=demo'>Book a free demo</a>",
       next: ['trial', 'pricing', 'human'] },
     { id: 'download', q: 'Where can I download it?', keys: ['download', 'installer', 'setup file', 'exe', 'get the software', 'install file'],
-      a: "Use the <b>Download for Windows</b> button on the product page: <a href='{R}products/chittill/'>ChitTill</a> or <a href='{R}products/platella/'>Platella</a>. For <b>Kiravo</b>, <a href='{R}contact/?interest=demo&product=Kiravo'>book a free demo</a> and we'll install the trial for you. If a download isn't live yet, the same goes for any product.",
+      a: "Use the <b>Download for Windows</b> button on the product page: <a href='{R}products/chittill/'>ChitTill</a> or <a href='{R}products/platella/'>Platella</a> or <a href='{R}products/kiravo/'>Kiravo</a>. If a download isn't live yet, book a free demo and we'll set it up for you.",
       next: ['requirements', 'install', 'trial'] },
 
     /* ---------- Technical ---------- */

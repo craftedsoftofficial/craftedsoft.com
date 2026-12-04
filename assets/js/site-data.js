@@ -250,8 +250,15 @@ window.CS_SITE = {
         ['wifioff', 'Works offline'],
         ['calendar', '14-day free trial']
       ],
-      // No download yet: the buttons ask for a free demo and trial instead. Add a download block (as above) when
-      // the installer is on GitHub Releases.
+      // Direct link to the installer on GitHub Releases (starts the download).
+      // For a new version: upload the new setup file to a new release, then update url, version and size here.
+      download: {
+        url: 'https://github.com/craftedsoftofficial/kiravo-releases/releases/download/v0.1.0/Kiravo-Setup.exe',
+        label: 'Download for Windows',
+        version: 'v0.1.0',
+        platform: 'Windows 10 & 11 · 64-bit',
+        size: '118 MB'
+      },
       url: 'products/kiravo/'
     }
     /* To add another product, copy one of the entries above, give it its own slug, images and page. */
