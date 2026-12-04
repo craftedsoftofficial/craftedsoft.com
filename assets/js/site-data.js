@@ -38,8 +38,8 @@ window.CS_SITE = {
         description: 'Custom software development for Indian businesses: billing, inventory, GST and reports built around how you work, with installation, training and support.'
       },
       products: {
-        title: 'Business Billing Software: ChitTill & Platella | CraftedSoft',
-        description: 'Ready-made business billing software from CraftedSoft: ChitTill for clothing stores and Platella for restaurants. Offline, GST-ready, with a free trial.'
+        title: 'Business Software: ChitTill, Platella & Kiravo | CraftedSoft',
+        description: 'Ready-made software from CraftedSoft: ChitTill for clothing stores, Platella for restaurants, Kiravo for PGs and hostels. Offline, with a free trial.'
       },
       'product-chittill': {
         title: 'ChitTill: Retail Billing & Inventory Software | CraftedSoft',
@@ -50,6 +50,11 @@ window.CS_SITE = {
         title: 'Platella: Restaurant POS & Billing Software | CraftedSoft',
         description: 'Platella is offline restaurant POS and billing software: tables and KOTs, a kitchen screen, a captain app for waiters, table QR ordering and GST.',
         ogImage: 'assets/img/og/platella.png'
+      },
+      'product-kiravo': {
+        title: 'Kiravo: PG & Hostel Management Software | CraftedSoft',
+        description: 'Kiravo is offline PG and hostel management software: beds and rooms, tenants, rent bills with UPI receipts, food, electricity, staff and a tenant app.',
+        ogImage: 'assets/img/og/kiravo.png'
       },
       contact: {
         title: 'Contact CraftedSoft | Book a Free Demo',
@@ -213,6 +218,40 @@ window.CS_SITE = {
         size: '121 MB'
       },
       url: 'products/platella/'
+    },
+    {
+      slug: 'kiravo',
+      name: 'Kiravo',
+      tagline: 'Rent and tenants for PGs and hostels',
+      summary:
+        'Offline management for PGs and hostels: beds and rooms, tenants, rent bills with UPI receipts and WhatsApp reminders, food, electricity, staff and a tenant app.',
+      category: 'PG & hostel management',
+      industry: 'PGs & hostels',
+      audience: 'I run a PG or hostel',
+      for: 'For PGs & hostels', // short label in the menus
+      accent: '#2563eb',
+      trial: '14-day free trial',
+      keywords: 'pg paying guest hostel co-living rent tenant bed room beds food mess electricity meter staff salary upi receipt whatsapp tenant app',
+      isNew: true,
+      status: 'available',
+      platform: 'Windows desktop',
+      icon: 'assets/img/kiravo/kiravo-icon.webp',
+      image: 'assets/img/kiravo/properties-sm.webp',
+      imageDark: 'assets/img/kiravo/dark-properties-sm.webp',
+      tags: ['Beds & rent', 'UPI receipts', 'Tenant app'],
+      highlights: [
+        { icon: 'grid', title: 'Every bed at a glance', text: 'Live bed maps per property: occupied, on notice and vacant.' },
+        { icon: 'wallet', title: 'Rent that collects itself', text: 'Monthly bills, UPI QR receipts and WhatsApp reminders.' },
+        { icon: 'users', title: 'A tenant app', text: 'Tenants see dues, pay by UPI and raise complaints on their phones.' }
+      ],
+      facts: [
+        ['monitor', 'Windows 10 & 11'],
+        ['wifioff', 'Works offline'],
+        ['calendar', '14-day free trial']
+      ],
+      // No download yet: the buttons ask for a free demo and trial instead. Add a download block (as above) when
+      // the installer is on GitHub Releases.
+      url: 'products/kiravo/'
     }
     /* To add another product, copy one of the entries above, give it its own slug, images and page. */
   ]
