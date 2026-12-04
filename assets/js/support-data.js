@@ -8,7 +8,7 @@
      q         the question as shown on a suggestion chip
      keys      words and phrases that point to this answer (lower case).
                Longer phrases count more than single words.
-     product   'chittill' | 'platella' | omit for general answers
+     product   'chittill' | 'platella' | 'kiravo' | omit for general answers
      a         the answer (HTML). Tokens filled in automatically:
                {R} = link prefix to the site root, {email}, {phone}, {tel}, {hours},
                {whatsapp} (a WhatsApp link, or the contact page if no number yet)
@@ -21,7 +21,8 @@ window.CS_SUPPORT = {
   topics: {
     default: ['products', 'pricing', 'trial', 'offline', 'custom', 'install', 'human'],
     chittill: ['ct-what', 'ct-features', 'ct-plans', 'trial-ct', 'requirements', 'pricing', 'human'],
-    platella: ['pl-what', 'pl-kitchen', 'pl-captain', 'pl-plans', 'trial-pl', 'pricing', 'human']
+    platella: ['pl-what', 'pl-kitchen', 'pl-captain', 'pl-plans', 'trial-pl', 'pricing', 'human'],
+    kiravo: ['kr-what', 'kr-rent', 'kr-app', 'kr-plans', 'trial-kr', 'pricing', 'human']
   },
   fallback:
     "Sorry, I don't have an answer for that yet. Here are some topics I can help with, or you can ask a person from our team.",
@@ -29,11 +30,11 @@ window.CS_SUPPORT = {
   entries: [
     /* ---------- About CraftedSoft ---------- */
     { id: 'about', q: 'Who is CraftedSoft?', keys: ['craftedsoft', 'who are you', 'about you', 'your company', 'company', 'studio', 'team'],
-      a: "CraftedSoft is a software studio from India: a team of engineers building billing, inventory and custom business software. We learn how you work first, build software that fits, install it, and support it ourselves. <a href='{R}about/'>More about us</a>",
+      a: "CraftedSoft is a software studio from India: a team of engineers building billing, inventory, PG management and custom business software. We learn how you work first, build software that fits, install it, and support it ourselves. <a href='{R}about/'>More about us</a>",
       next: ['products', 'custom', 'human'] },
     { id: 'products', q: 'What products do you have?', keys: ['products', 'product', 'software do you have', 'what do you sell', 'apps', 'which software', 'offer'],
-      a: "We have two ready-made products, both for Windows PCs and both working fully offline:<ul><li><b>ChitTill</b>: billing made for clothing stores. <a href='{R}products/chittill/'>See ChitTill</a></li><li><b>Platella</b>: billing for restaurants, cafés, bakeries and bars. <a href='{R}products/platella/'>See Platella</a></li></ul>We also build custom software. <a href='{R}products/'>All products</a>",
-      next: ['ct-what', 'pl-what', 'custom'] },
+      a: "We have three ready-made products, all for Windows PCs and all working fully offline:<ul><li><b>ChitTill</b>: billing made for clothing stores. <a href='{R}products/chittill/'>See ChitTill</a></li><li><b>Platella</b>: billing for restaurants, cafés, bakeries and bars. <a href='{R}products/platella/'>See Platella</a></li><li><b>Kiravo</b>: rent, tenants and beds for PGs and hostels. <a href='{R}products/kiravo/'>See Kiravo</a></li></ul>We also build custom software. <a href='{R}products/'>All products</a>",
+      next: ['ct-what', 'pl-what', 'kr-what'] },
     { id: 'custom', q: 'Can you build custom software?', keys: ['custom', 'customise', 'customize', 'customization', 'customisation', 'build for me', 'my own software', 'tailor', 'tailored', 'special requirement', 'own workflow', 'develop', 'pharmacy', 'grocery', 'wholesale', 'supermarket', 'hotel software'],
       a: "Yes, that's what we do. Tell us how your business works and we'll design it with you. You see the screens, bill formats and reports, plus a written quote, before we build anything. We then build it on our tested core, install it, move your data and train your team. <a href='{R}contact/?interest=custom'>Start a custom project</a>",
       next: ['process', 'pricing', 'human'] },
@@ -52,12 +53,12 @@ window.CS_SUPPORT = {
       a: "Your data is <b>never deleted or locked</b>. The software becomes read-only: you can still view records and reports, reprint bills, export GST data and take backups. New bills, purchases and stock changes wait until you renew. We remind you before it ends.",
       next: ['licence', 'backup'] },
     { id: 'refund', q: 'Can I get a refund?', keys: ['refund', 'refunds', 'money back', 'cancel', 'cancellation', 'return the software'],
-      a: "No. <b>We don't offer refunds</b>: all payments are final. That's why every product has a <b>free trial</b> (7 days for ChitTill, 14 for Platella) and a free demo, so you can be sure before you pay. If something doesn't work, we'll fix it. <a href='{R}legal/refunds/'>No-refund policy</a>",
+      a: "No. <b>We don't offer refunds</b>: all payments are final. That's why every product has a <b>free trial</b> (7 days for ChitTill, 14 for Platella and Kiravo) and a free demo, so you can be sure before you pay. If something doesn't work, we'll fix it. <a href='{R}legal/refunds/'>No-refund policy</a>",
       next: ['trial', 'pricing'] },
 
     /* ---------- Trials, demo, download ---------- */
     { id: 'trial', q: 'Is there a free trial?', keys: ['trial', 'free trial', 'try', 'try before', 'demo version', 'test it', 'free'],
-      a: "Yes. <b>ChitTill</b> has a <b>7-day</b> free trial and <b>Platella</b> a <b>14-day</b> free trial with every feature open. When you're ready, we send a licence key for your PC. You can also book a free 20-minute demo. <a href='{R}contact/?interest=demo'>Book a free demo</a>",
+      a: "Yes. <b>ChitTill</b> has a <b>7-day</b> free trial, and <b>Platella</b> and <b>Kiravo</b> a <b>14-day</b> free trial with every feature open. When you're ready, we send a licence key for your PC. You can also book a free 20-minute demo. <a href='{R}contact/?interest=demo'>Book a free demo</a>",
       next: ['download', 'demo', 'pricing'] },
     { id: 'trial-ct', q: 'How long is the ChitTill trial?', product: 'chittill', keys: ['trial', 'free trial', 'try', 'free', 'how many days'],
       a: "ChitTill has a <b>7-day free trial</b> of the Standard plan on one PC. When it ends, ChitTill becomes read-only until a licence key is entered; nothing you entered is lost. <a href='{R}products/chittill/'>About ChitTill</a>",
@@ -69,19 +70,19 @@ window.CS_SUPPORT = {
       a: "Of course. Book a <b>free 20-minute demo</b>, at your shop or online. We set it up with products or dishes like yours and answer every question. <a href='{R}contact/?interest=demo'>Book a free demo</a>",
       next: ['trial', 'pricing', 'human'] },
     { id: 'download', q: 'Where can I download it?', keys: ['download', 'installer', 'setup file', 'exe', 'get the software', 'install file'],
-      a: "Use the <b>Download for Windows</b> button on the product page: <a href='{R}products/chittill/'>ChitTill</a> or <a href='{R}products/platella/'>Platella</a>. If the download isn't live yet, book a free demo and we'll set it up for you.",
+      a: "Use the <b>Download for Windows</b> button on the product page: <a href='{R}products/chittill/'>ChitTill</a> or <a href='{R}products/platella/'>Platella</a>. For <b>Kiravo</b>, <a href='{R}contact/?interest=demo&product=Kiravo'>book a free demo</a> and we'll install the trial for you. If a download isn't live yet, the same goes for any product.",
       next: ['requirements', 'install', 'trial'] },
 
     /* ---------- Technical ---------- */
     { id: 'offline', q: 'Does it work without internet?', keys: ['internet', 'offline', 'online', 'without internet', 'no internet', 'network', 'wifi', 'cloud', 'connectivity'],
-      a: "No internet needed. Our software runs on <b>your own computer</b> and keeps working when the internet doesn't: billing, printing, reports and backups. Platella's kitchen screen, captain app and table QR use your own Wi-Fi router, not the internet. Even licence activation works offline.",
+      a: "No internet needed. Our software runs on <b>your own computer</b> and keeps working when the internet doesn't: billing, printing, reports and backups. Platella's kitchen screen, captain app and table QR, and Kiravo's tenant app and owner app, use your own Wi-Fi router, not the internet. Even licence activation works offline.",
       next: ['backup', 'requirements'] },
     { id: 'requirements', q: 'What computer do I need?', keys: ['requirements', 'system requirements', 'computer', 'pc', 'laptop', 'windows', 'ram', 'hardware', 'specification', 'mac', 'macbook', 'apple', 'linux', 'operating system', 'windows 7', 'windows xp'],
       a: "A <b>Windows 10 or 11 (64-bit)</b> PC. For Platella, 4 GB RAM or more is recommended, plus a Wi-Fi router if you use the kitchen screen, waiters' phones or table QR. Our products don't run on Mac or Linux.",
       next: ['printers', 'mobile', 'install'] },
     { id: 'mobile', q: 'Is there a mobile app?', keys: ['mobile', 'android', 'android app', 'mobile app', 'ios app', 'iphone app', 'iphone', 'ios', 'phone app', 'tablet', 'app for phone', 'smartphone'],
-      a: "Our products run on a Windows PC. With <b>Platella</b>, waiters take orders on their phones (captain app), and the kitchen screen works on any TV or tablet browser on your Wi-Fi, with no app to install. ChitTill is used at the counter PC.",
-      next: ['pl-captain', 'requirements'] },
+      a: "Our products run on a Windows PC. With <b>Platella</b>, waiters take orders on their phones (captain app), and the kitchen screen works on any TV or tablet browser on your Wi-Fi. With <b>Kiravo</b>, tenants get a <b>tenant app</b> and the owner an <b>owner phone app</b>, both over your PG Wi-Fi. Nothing to install from an app store. ChitTill is used at the counter PC.",
+      next: ['pl-captain', 'kr-app', 'requirements'] },
     { id: 'printers', q: 'Which printers are supported?', keys: ['printer', 'printers', 'print', 'printing', 'thermal', 'receipt printer', '80mm', '58mm', '80 mm', '58 mm', 'a4', 'barcode printer', 'label printer', 'scanner', 'barcode scanner', 'cash drawer'],
       a: "Any printer Windows can print to: <b>80 mm and 58 mm thermal</b> receipt printers, A4 printers and barcode label printers, plus Save as PDF. Barcode scanners work too. We install and test your printers during setup.",
       next: ['install', 'requirements'] },
@@ -98,10 +99,10 @@ window.CS_SUPPORT = {
       a: "Yes. We install the software on-site or remotely, usually within 3 to 7 working days, connect your printers and scanners, move your data from your old software and train your staff. Licence keys arrive on WhatsApp or email within a working day of payment.",
       next: ['human', 'printers', 'pricing'] },
     { id: 'multi', q: 'Can I use it on more than one PC?', keys: ['multiple pc', 'more than one pc', 'two computers', 'many computers', 'branches', 'branch', 'multi store', 'multiple shops', 'outlets', 'chain', 'network of pcs'],
-      a: "A licence covers one PC unless your plan includes more: <b>Platella Pro</b> can cover several PCs. For several branches or a chain, we can build a custom setup. <a href='{R}contact/?interest=custom'>Tell us about your business</a>",
+      a: "A licence covers one PC unless your plan includes more: <b>Platella Pro</b> can cover several PCs. <b>Kiravo Standard and Pro</b> run any number of PGs or hostels from one PC. For several branches or a chain, we can build a custom setup. <a href='{R}contact/?interest=custom'>Tell us about your business</a>",
       next: ['pl-plans', 'custom'] },
     { id: 'languages', q: 'Which languages does it support?', keys: ['language', 'languages', 'tamil', 'hindi', 'regional', 'bilingual', 'english'],
-      a: "The screens are in English today. If you need a different language on bills or screens, tell us: that's something we can customise for you.",
+      a: "The screens are in English today. <b>Kiravo's tenant app</b> speaks English, Tamil, Hindi, Kannada and Telugu, and each tenant picks their own. If you need a different language on bills or screens, tell us: that's something we can customise for you.",
       next: ['custom', 'human'] },
 
     /* ---------- ChitTill ---------- */
@@ -164,6 +165,47 @@ window.CS_SUPPORT = {
     { id: 'pl-plans', q: 'Platella Standard vs Pro?', product: 'platella', keys: ['plans', 'plan', 'standard', 'pro', 'difference', 'editions', 'edition', 'vs', 'compare', 'premium'],
       a: "<b>Standard</b> (one PC): counter, tables and KOT printing, menu with portions and add-ons, bills, returns, customers and dues, offers, dashboard, reports and GSTR-1, backups.<br><b>Pro</b> adds, on more PCs: kitchen screen and captain app, table QR ordering, bar, kitchen stock and food cost, purchases, expenses, loyalty, bookings, customer display and the WhatsApp day summary. <a href='{R}products/platella/'>Compare plans</a>",
       next: ['pricing', 'trial-pl'] },
+
+    /* ---------- Kiravo ---------- */
+    { id: 'kr-what', q: 'What is Kiravo?', product: 'kiravo', keys: ['kiravo', 'what is kiravo', 'pg', 'pgs', 'paying guest', 'hostel', 'hostels', 'co-living', 'coliving', 'pg management', 'hostel management', 'landlord', 'rental'],
+      a: "<b>Kiravo</b> runs PGs and hostels: rooms and beds, tenants, <b>monthly rent with UPI receipts</b> and WhatsApp reminders, food, electricity and staff, plus a <b>tenant app</b> on your own Wi-Fi. It runs on your office PC with no internet needed. 14-day free trial. <a href='{R}products/kiravo/'>See Kiravo</a>",
+      next: ['kr-features', 'kr-rent', 'kr-plans'] },
+    { id: 'kr-features', q: 'What can Kiravo do?', product: 'kiravo', keys: ['features', 'feature', 'what can', 'functions', 'modules', 'capabilities'],
+      a: "Highlights:<ul><li>Properties, rooms and beds with a <b>live bed map</b></li><li>Check-in, notice and move-out, with deposits settled</li><li>Monthly rent bills, UPI QR receipts and WhatsApp reminders</li><li>Tenant app for dues, complaints and notices; owner phone app</li><li>Food &amp; mess, electricity meters, visitors register</li><li>Staff attendance and salaries, expenses and reports</li><li>Agreements, police verification forms and ID proofs</li></ul>",
+      next: ['kr-beds', 'kr-app', 'kr-plans'] },
+    { id: 'kr-rent', q: 'How does rent collection work in Kiravo?', product: 'kiravo', keys: ['rent', 'rents', 'pay rent', 'rent payment', 'collect', 'collection', 'dues', 'due', 'monthly bill', 'reminder', 'reminders', 'late fee', 'late fees', 'upi', 'receipt', 'receipts', 'deposit', 'advance', 'pro rata', 'mid month'],
+      a: "Kiravo makes each tenant's <b>monthly rent bill</b>, pro-rated for anyone who joins mid-month. Tenants pay by cash, UPI or bank transfer, and each payment gets a <b>receipt with your UPI QR</b>, shared on WhatsApp. One click sends a polite reminder with the amount due. Late fees are optional, and with the <b>billing autopilot</b> (Pro) the bills, late fees and reminder list are made for you. Deposits are recorded at check-in and settled at move-out.",
+      next: ['kr-app', 'kr-plans', 'kr-electricity'] },
+    { id: 'kr-beds', q: 'How does Kiravo manage rooms and beds?', product: 'kiravo', keys: ['bed', 'beds', 'room', 'rooms', 'occupancy', 'vacant', 'vacancy', 'bed map', 'sharing', 'floor', 'check in', 'check-in', 'move out', 'move-out', 'notice', 'shift room', 'enquiry', 'enquiries', 'waitlist'],
+      a: "Add each property's floors, rooms and beds with rent per bed. A <b>bed map</b> shows who is in which bed, who is on notice and which beds are free. Check a tenant in, shift their room or move them out in a few clicks. Enquiries and a waitlist (Standard) help you fill empty beds faster.",
+      next: ['kr-rent', 'kr-multi'] },
+    { id: 'kr-app', q: 'What is the Kiravo tenant app?', product: 'kiravo', keys: ['tenant app', 'app for tenants', 'tenants app', 'tenant phone', 'complaint', 'complaints', 'notice board', 'notices', 'owner app', 'owner phone', 'pay online', 'mobile'],
+      a: "Tenants open the <b>tenant app</b> on their phones over your PG Wi-Fi. They see their dues, pay by UPI and tell you, raise complaints with photos, read notices and ask to move out. It speaks English, Tamil, Hindi, Kannada and Telugu. The <b>owner phone app</b> shows collections, dues and complaints anywhere in the PG. Both are part of <b>Kiravo Pro</b>.",
+      next: ['kr-plans', 'kr-rent'] },
+    { id: 'kr-food', q: 'Does Kiravo handle food and mess?', product: 'kiravo', keys: ['food', 'mess', 'meal', 'meals', 'menu', 'breakfast', 'lunch', 'dinner', 'food plan', 'veg', 'non veg', 'skip meal'],
+      a: "Yes (Standard and Pro). Set food plans and the weekly menu, see meal counts for the kitchen, and let tenants skip a meal so less is cooked. Food charges can go on the rent bill.",
+      next: ['kr-plans', 'kr-electricity'] },
+    { id: 'kr-electricity', q: 'Can Kiravo add electricity to the rent?', product: 'kiravo', keys: ['electricity', 'current', 'current bill', 'eb', 'eb bill', 'power', 'meter', 'meters', 'units', 'reading', 'readings', 'sub meter'],
+      a: "Yes (Standard and Pro). Enter each room's meter reading; Kiravo works out the units, shares them between room-mates and adds the amount to their rent bill.",
+      next: ['kr-rent', 'kr-plans'] },
+    { id: 'kr-docs', q: 'Does Kiravo keep tenant documents?', product: 'kiravo', keys: ['document', 'documents', 'id proof', 'aadhaar', 'aadhar', 'kyc', 'agreement', 'rent agreement', 'police', 'police verification', 'verification', 'photo id'],
+      a: "Yes (Standard and Pro). Keep each tenant's ID proofs and see at a glance what is still missing. Rent agreements and police verification forms are filled in from the tenant's details, ready to print. Visitors and the night in/out register are there too.",
+      next: ['kr-plans', 'kr-team'] },
+    { id: 'kr-team', q: 'Can my manager and staff use Kiravo?', product: 'kiravo', keys: ['manager', 'managers', 'warden', 'staff', 'team', 'employee', 'employees', 'users', 'login', 'access', 'salary', 'salaries', 'attendance', 'payroll', 'cook', 'caretaker'],
+      a: "Yes (Standard and Pro). Managers and staff sign in with their own password and only see what you allow, so a warden can record payments without seeing your profit. <b>Staff &amp; salaries</b> tracks attendance, advances and salary slips for wardens, cooks and helpers.",
+      next: ['kr-plans', 'kr-multi'] },
+    { id: 'kr-multi', q: 'Can Kiravo run more than one PG?', product: 'kiravo', keys: ['more than one', 'multiple', 'many pgs', 'two pgs', 'branches', 'branch', 'properties', 'property', 'buildings', 'several hostels'],
+      a: "Yes. <b>Kiravo Standard and Pro</b> run any number of PGs and hostels from one office PC, each with its own rooms, beds and dues, and one dashboard for them all. Basic runs one property.",
+      next: ['kr-plans', 'kr-team'] },
+    { id: 'kr-plans', q: 'Kiravo Basic, Standard or Pro?', product: 'kiravo', keys: ['plans', 'plan', 'basic', 'standard', 'pro', 'difference', 'editions', 'edition', 'vs', 'compare', 'premium', 'which plan'],
+      a: "<b>Basic</b>: one PG run by the owner: rooms and beds, tenants, rent bills, payments and UPI receipts, WhatsApp reminders, expenses, complaints, dashboard, reports and backups.<br><b>Standard</b> adds: any number of properties, manager and staff accounts, documents, agreements and police forms, enquiries, electricity, visitors, food and staff salaries, Excel import and Excel / Tally export.<br><b>Pro</b> adds: the tenant app, the owner phone app and the billing autopilot. The free trial has everything in Pro. <a href='{R}products/kiravo/#plans'>Compare plans</a>",
+      next: ['pricing', 'trial-kr'] },
+    { id: 'trial-kr', q: 'How long is the Kiravo trial?', product: 'kiravo', keys: ['trial', 'free trial', 'try', 'free', 'how many days'],
+      a: "Kiravo runs as a <b>14-day free trial with everything in Pro</b>, including the tenant app. When you're ready, send us the Machine ID from Settings → Licence &amp; plan and we send a licence key for your PC, no internet needed. If the trial ends first, Kiravo turns read-only: nothing is deleted, and you can still see, print and back up everything. <a href='{R}products/kiravo/'>About Kiravo</a>",
+      next: ['kr-plans', 'pricing', 'demo'] },
+    { id: 'kr-import', q: 'Can I bring my tenants in from Excel?', product: 'kiravo', keys: ['excel', 'import', 'spreadsheet', 'existing tenants', 'old data', 'tally', 'export', 'accountant'],
+      a: "Yes (Standard and Pro). Kiravo gives you an Excel template, or reads your own sheet, and checks every row before importing. Income, expenses and dues export to Excel or Tally for your accountant. We can also do the import for you during setup.",
+      next: ['install', 'kr-plans'] },
 
     /* ---------- Contact & small talk ---------- */
     { id: 'human', q: 'Talk to a person', keys: ['human', 'person', 'agent', 'someone', 'staff', 'call', 'phone', 'contact', 'whatsapp', 'email', 'talk to', 'speak', 'support team', 'customer care', 'helpline', 'number'],

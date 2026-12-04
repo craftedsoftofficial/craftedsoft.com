@@ -190,12 +190,12 @@ const footer = (R) => {
     <div class="f-top">
       <div class="f-brand">
         ${brandLink(R)}
-        <p>Billing, inventory and custom business software for India’s shops and restaurants. Works offline, your data stays yours.</p>
+        <p>Billing, inventory, PG management and custom business software for India’s shops, restaurants and hostels. Works offline, your data stays yours.</p>
         <div class="f-reach">${reach}</div>
       </div>
       <div class="f-cols">
-        <nav class="f-col" aria-label="Products"><h4>Products</h4>${products.slice(0, 5).map((p) => `<a href="${R}${p.url}">${esc(p.name)}</a>`).join('')}<a href="${R}products/">All products</a></nav>
-        <nav class="f-col" aria-label="Company"><h4>Company</h4><a href="${R}services/">Services</a><a href="${R}about/">About us</a><a href="${R}contact/?interest=custom">Custom software</a><a href="${R}contact/">Contact</a></nav>
+        <nav class="f-col" aria-label="Products"><h2>Products</h2>${products.slice(0, 5).map((p) => `<a href="${R}${p.url}">${esc(p.name)}</a>`).join('')}<a href="${R}products/">All products</a></nav>
+        <nav class="f-col" aria-label="Company"><h2>Company</h2><a href="${R}services/">Services</a><a href="${R}about/">About us</a><a href="${R}contact/?interest=custom">Custom software</a><a href="${R}contact/">Contact</a></nav>
       </div>
     </div>
     <div class="f-bottom">
@@ -331,7 +331,9 @@ const organization = () => ({
   ...((C.email || C.phone) && {
     contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', areaServed: 'IN', ...(C.phone && { telephone: C.phone.replace(/\s/g, '') }), ...(C.email && { email: C.email }) }]
   }),
-  areaServed: { '@type': 'Country', name: 'India' }
+  areaServed: { '@type': 'Country', name: 'India' },
+  ...(SEO.defaultDescription && { description: SEO.defaultDescription }),
+  ...(products.length && { makesOffer: products.map((p) => ({ '@type': 'Offer', itemOffered: { '@type': 'SoftwareApplication', name: p.name, url: absUrl(p.url), applicationCategory: 'BusinessApplication' } })) })
 })
 const website = () => ({ '@type': 'WebSite', '@id': WEBSITE_ID, url: SITE_URL, name: SITE_NAME, inLanguage: 'en-IN', publisher: { '@id': ORG_ID } })
 const SECTION_NAMES = { products: 'Products', legal: 'Legal', about: 'About', services: 'Services', contact: 'Contact' }
@@ -355,7 +357,13 @@ const breadcrumb = (path) => {
     itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: x.url }))
   }
 }
-const structuredData = (page, m) => {
+// The page's own questions and answers (<details class="qa"><summary>Q</summary><div class="a">A</div></details>).
+const plainText = (html) => unesc(String(html).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
+const pageFaqs = (src) =>
+  [...String(src).matchAll(/<details class="qa"[^>]*>\s*<summary>([\s\S]*?)<\/summary>\s*<div class="a">([\s\S]*?)<\/div>\s*<\/details>/g)]
+    .map((x) => ({ q: plainText(x[1]), a: plainText(x[2]) }))
+    .filter((x) => x.q && x.a)
+const structuredData = (page, m, src = '') => {
   if (!SITE_URL || m.noindex) return []
   const url = absUrl(m.canonicalPath)
   const crumbs = breadcrumb(m.canonicalPath)
@@ -408,6 +416,15 @@ const structuredData = (page, m) => {
       })
     }
   }
+  const faqs = pageFaqs(src)
+  if (faqs.length >= 2) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': url + '#faq',
+      isPartOf: { '@id': url + '#webpage' },
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
+    })
+  }
   // Organization and WebSite are referenced by @id from every page; define them once per page (short form away from
   // the home page) so each page's graph is self-contained.
   if (page !== 'home') {
@@ -421,7 +438,7 @@ const headTags = (R, file, src, page) => {
   const m = pageMeta(file, src, page)
   const canonical = absUrl(m.canonicalPath)
   const ogImage = SITE_URL ? absUrl(m.og) : R + m.og
-  const ld = structuredData(page, m)
+  const ld = structuredData(page, m, withoutHead(src))
   const token = String(SEO.googleSiteVerification || '').trim()
   return [
     !m.robotsInSource && `<meta name="robots" content="${esc(m.robots)}" />`,
@@ -441,6 +458,8 @@ const headTags = (R, file, src, page) => {
     `<meta name="twitter:title" content="${esc(m.title)}" />`,
     m.desc && `<meta name="twitter:description" content="${esc(m.desc)}" />`,
     `<meta name="twitter:image" content="${esc(ogImage)}" />`,
+    `<link rel="preload" href="${R}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />`,
+    `<link rel="preload" href="${R}assets/fonts/plusjakarta-latin.woff2" as="font" type="font/woff2" crossorigin />`,
     `<link rel="apple-touch-icon" href="${R}assets/img/apple-touch-icon.png" />`,
     `<link rel="manifest" href="${R}site.webmanifest" />`,
     ld.length && `<script type="application/ld+json">${scriptJson({ '@context': 'https://schema.org', '@graph': ld })}</script>`,
@@ -630,6 +649,9 @@ for (const file of htmlFiles(SITE_DIR)) {
   let src = readFileSync(file, 'utf8')
   const orig = src
   src = src.replace(/(<html[^>]*\sdata-root=")[^"]*"/, `$1${R}"`)
+  src = src.replace(/<html lang="en"(?=[\s>])/, '<html lang="en-IN"')
+  // The hero laptop screenshot is the page's largest paint: fetch it first (both themes' copies; one is shown).
+  src = src.replace(/(<div class="bezel">)([\s\S]*?)(<\/div>)/, (m, open, imgs, close) => open + imgs.replace(/<img (?![^>]*fetchpriority)/g, '<img fetchpriority="high" ') + close)
   const page = (src.match(/<body[^>]*data-page="([^"]*)"/) || [])[1] || ''
   src = ensureBodyRegion(applyPageSeo(src, page))
   const parts = {
@@ -694,6 +716,31 @@ if (SITE_URL) {
   writeFileSync(
     join(SITE_DIR, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join('\n')}\n</urlset>\n`
+  )
+}
+if (SITE_URL) {
+  const line = (p) => `- [${p.name}](${absUrl(p.url)}): ${p.summary}${p.trial ? ` ${p.trial}.` : ''}`
+  writeFileSync(
+    join(SITE_DIR, 'llms.txt'),
+    [
+      `# ${L.businessName || SITE_NAME}`,
+      '',
+      `> ${SEO.defaultDescription || ''}`,
+      '',
+      'Offline-first Windows software for Indian businesses, set up, trained and supported by the team that builds it.',
+      '',
+      '## Products',
+      '',
+      ...products.map(line),
+      '',
+      '## Company',
+      '',
+      `- [Services](${absUrl('services/')}): custom software, installation, training and support.`,
+      `- [About](${absUrl('about/')})`,
+      `- [Contact](${absUrl('contact/')})${C.email ? `: ${C.email}` : ''}${C.phone ? `, ${C.phone}` : ''}`,
+      `- [Licence & pricing](${absUrl('legal/licence/')})`,
+      ''
+    ].join('\n')
   )
 }
 writeFileSync(

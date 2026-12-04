@@ -1,0 +1,18 @@
+# CraftedSoft
+
+> CraftedSoft builds offline billing, POS, inventory, PG & hostel management and custom business software for shops, restaurants and hostels in India.
+
+Offline-first Windows software for Indian businesses, set up, trained and supported by the team that builds it.
+
+## Products
+
+- [ChitTill](https://craftedsoftofficial.github.io/craftedsoft.com/products/chittill/): Fast, offline billing and stock for apparel and men’s wear shops: sizes and colours, GST, offers, loyalty, barcode labels and day close. 7-day free trial.
+- [Platella](https://craftedsoftofficial.github.io/craftedsoft.com/products/platella/): Offline billing for restaurants, cafés, bakeries and bars: tables and KOTs, a kitchen screen, waiters ordering on their phones, table QR ordering and restaurant GST. 14-day free trial.
+- [Kiravo](https://craftedsoftofficial.github.io/craftedsoft.com/products/kiravo/): Offline management for PGs and hostels: beds and rooms, tenants, rent bills with UPI receipts and WhatsApp reminders, food, electricity, staff and a tenant app. 14-day free trial.
+
+## Company
+
+- [Services](https://craftedsoftofficial.github.io/craftedsoft.com/services/): custom software, installation, training and support.
+- [About](https://craftedsoftofficial.github.io/craftedsoft.com/about/)
+- [Contact](https://craftedsoftofficial.github.io/craftedsoft.com/contact/): craftedsoftofficial@gmail.com, +91 90809 74663
+- [Licence & pricing](https://craftedsoftofficial.github.io/craftedsoft.com/legal/licence/)

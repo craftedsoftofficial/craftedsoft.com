@@ -9,6 +9,8 @@
 .glance dd { font-weight: 600; text-align: right; }
 .bento.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .bento.two .card h3 { margin-top: 0.9rem; }
+/* Services hero cards are the page's first sub-headings (h2), sized like card titles. */
+.bento.two .card h2 { margin-top: 0.9rem; font-size: 1.12rem; font-weight: 700; letter-spacing: -0.01em; }
 .tilt-shot { perspective: 1400px; }
 .tilt-shot img { border-radius: 16px; box-shadow: var(--shot-shadow); transform: rotateY(-12deg) rotateX(5deg); transition: transform 0.6s var(--ease); }
 .split.flip .tilt-shot img { transform: rotateY(12deg) rotateX(5deg); }

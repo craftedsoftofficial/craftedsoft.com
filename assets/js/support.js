@@ -23,7 +23,7 @@
     computer: 'pc', laptop: 'pc', desktop: 'pc', system: 'pc',
     net: 'internet', online: 'internet', wifi: 'internet', offline: 'internet',
     print: 'printer', printing: 'printer', printers: 'printer',
-    hotel: 'restaurant', cafe: 'restaurant', café: 'restaurant', bakery: 'restaurant', dhaba: 'restaurant', mess: 'restaurant',
+    hotel: 'restaurant', cafe: 'restaurant', café: 'restaurant', bakery: 'restaurant', dhaba: 'restaurant',
     garment: 'clothing', garments: 'clothing', textile: 'clothing', textiles: 'clothing', apparel: 'clothing', cloth: 'clothing', dress: 'clothing', boutique: 'clothing',
     waiter: 'captain', waiters: 'captain', steward: 'captain',
     colour: 'size', colours: 'size', color: 'size', colors: 'size',
@@ -33,7 +33,10 @@
   const PRODUCT_WORDS = {
     chittill: ['chittill', 'chit till', 'chit-till', 'clothing', 'apparel', 'garment', 'textile', 'mens wear', "men's wear", 'boutique', 'fashion', 'cloth'],
     // 'platera': Platella's name until November 2026, so visitors who know the old name still get its answers.
-    platella: ['platella', 'platera', 'restaurant', 'cafe', 'café', 'bakery', 'bar ', 'hotel', 'kot', 'kitchen', 'waiter', 'captain', 'dhaba', 'food']
+    // 'food' is in no list: PGs have a mess too, so the page (or other words) decides which product it means.
+    platella: ['platella', 'platera', 'restaurant', 'cafe', 'café', 'bakery', 'bar ', 'hotel', 'kot', 'kitchen', 'waiter', 'captain', 'dhaba'],
+    // ' pg' with a space, so "upgrade" isn't read as a PG.
+    kiravo: ['kiravo', ' pg', 'paying guest', 'hostel', 'co-living', 'coliving', 'tenant', 'landlord', 'bed map', 'warden']
   }
   const norm = (s) => ' ' + String(s).toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9%₹'\s-]/g, ' ').replace(/\s+/g, ' ').trim() + ' '
   const stem = (w) => w.replace(/(ies)$/, 'y').replace(/(es|s)$/, '').replace(/(ing)$/, '')
@@ -68,7 +71,8 @@
   // Product names and industries say WHICH product a question is about, not WHAT it asks.
   // They only pick an entry when no real topic word matched (e.g. "tell me about Platella").
   const CONTEXT_WORDS = new Set(['chittill', 'chit till', 'chit-till', 'clothing', 'apparel', 'garment', 'garments', 'textile', 'textiles', 'mens wear', 'boutique', 'fashion', 'cloth',
-    'platella', 'platera', 'restaurant', 'restaurants', 'cafe', 'café', 'cafes', 'bakery', 'bakeries', 'hotel', 'dhaba', 'food', 'canteen', 'mess'])
+    'platella', 'platera', 'restaurant', 'restaurants', 'cafe', 'café', 'cafes', 'bakery', 'bakeries', 'hotel', 'dhaba', 'canteen',
+    'kiravo', 'pg', 'pgs', 'paying guest', 'hostel', 'hostels', 'co-living', 'coliving'])
   const detectProduct = (text) => {
     const t = norm(text)
     const toks = t.trim().split(' ')

@@ -19,15 +19,15 @@ window.CS_SITE = {
     // Custom domain), change this to 'https://www.craftedsoft.com/' and rebuild.
     siteUrl: 'https://craftedsoftofficial.github.io/craftedsoft.com/',
     defaultTitle: 'CraftedSoft | Business Software Solutions',
-    defaultDescription: 'CraftedSoft develops billing, POS, inventory and custom business software for shops and restaurants in India.',
+    defaultDescription: 'CraftedSoft builds offline billing, POS, inventory, PG & hostel management and custom business software for shops, restaurants and hostels in India.',
     defaultImage: 'assets/img/og/craftedsoft.png',
     locale: 'en_IN',
     twitterCard: 'summary_large_image',
     googleSiteVerification: 'a2pq9HVJdAvfmMZn22Q0_IjfTq9WjEcXGgLEQ5csCDE',
     pages: {
       home: {
-        title: 'Business Software for Shops & Restaurants | CraftedSoft',
-        description: 'Billing, inventory and custom business software for Indian shops and restaurants. Offline-first, GST-ready, set up and supported by our own engineers.'
+        title: 'Billing Software for Shops, Restaurants & PGs | CraftedSoft',
+        description: 'Offline billing, inventory and PG management software for Indian shops, restaurants and hostels, plus custom software. Set up and supported by our team.'
       },
       about: {
         title: 'About CraftedSoft | Software Development Company in India',
@@ -66,7 +66,8 @@ window.CS_SITE = {
     services: [
       { name: 'Custom software development', description: 'Billing, inventory, GST and business software designed and built around how your business works.' },
       { name: 'Software installation and training', description: 'Installation at your shop, data moved over, printers and scanners set up and staff trained.' },
-      { name: 'Software support', description: 'Ongoing support from the engineers who built your software.' }
+      { name: 'Software support', description: 'Ongoing support from the engineers who built your software.' },
+      { name: 'Ready-made business software', description: 'ChitTill for clothing stores, Platella for restaurants and Kiravo for PGs and hostels, tailored to your business.' }
     ]
   },
 
