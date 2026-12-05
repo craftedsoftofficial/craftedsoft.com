@@ -354,6 +354,36 @@
     }
   }
   const track = (name, params) => window.CS_ANALYTICS.track(name, { page_type: PAGE_TYPE, ...params })
+
+  // Product demo (#demo): a play button over the poster; tabs switch between the demos. Nothing downloads until play.
+  $$('[data-film]').forEach((box) => {
+    const frame = $('.film-frame', box)
+    const video = $('video', box)
+    const play = $('.film-play', box)
+    const tabs = $$('.film-tab', box)
+    const label = $('.film-play b', box)
+    let started = false
+    const start = () => {
+      frame.classList.add('is-playing')
+      video.controls = true
+      video.play().catch(() => {})
+      if (!started) { started = true; track('video_start', { video_title: video.dataset.title }) }
+    }
+    play.addEventListener('click', start)
+    video.addEventListener('ended', () => { frame.classList.remove('is-playing'); video.controls = false; track('video_complete', { video_title: video.dataset.title }) })
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      if (tab.getAttribute('aria-selected') === 'true') return
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)))
+      video.pause()
+      video.src = tab.dataset.src
+      video.poster = tab.dataset.poster
+      video.dataset.title = tab.dataset.title
+      if (label) label.textContent = tab.dataset.cta
+      video.controls = false
+      frame.classList.remove('is-playing')
+      started = false
+    }))
+  })
   // Which product a link is about: its product card, a ?product= in the link, or the product page we're on.
   const productOf = (el) => {
     const card = el.closest('[data-product]')

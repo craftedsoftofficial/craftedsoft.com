@@ -33,3 +33,35 @@ body[data-page='product-platella'] .f-stat { right: auto; left: 52%; top: auto; 
   .f-card--r, .f-chip--t { display: none; }
   body[data-page='product-platella'] .f-stat { left: auto; right: 4%; }
 }
+
+/* ---------- Product demo (products/<name>/ #demo): the video, with tabs when there are two ---------- */
+.film { padding-top: 5rem; }
+.film-tabs-wrap { text-align: center; }
+.film-tabs { display: inline-flex; gap: 0.35rem; padding: 0.35rem; margin: 0 auto 1.6rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+.film-tab { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.15rem; border-radius: 999px; border: 0; background: transparent; color: var(--text-2); font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.film-tab small { font-weight: 500; opacity: 0.75; }
+.film-tab:hover { color: var(--text); }
+.film-tab[aria-selected='true'] { background: var(--text); color: var(--bg); }
+.film-frame { position: relative; max-width: 1080px; margin: 0 auto; border-radius: calc(var(--radius) + 6px); overflow: hidden; background: #07060f; border: 1px solid var(--border); box-shadow: 0 40px 120px -40px rgb(0 0 0 / 0.55); aspect-ratio: 16 / 9; }
+.film-frame video { display: block; width: 100%; height: 100%; object-fit: cover; background: #07060f; }
+.film-play { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-start; border: 0; padding: clamp(0.9rem, 3vw, 1.8rem); background: linear-gradient(180deg, transparent 60%, rgb(0 0 0 / 0.5)); cursor: pointer; transition: opacity 0.25s; }
+.film-play span { display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.95rem 1.5rem 0.95rem 1.1rem; border-radius: 999px; background: rgb(255 255 255 / 0.95); color: #111; font-weight: 700; font-size: 1.02rem; box-shadow: 0 18px 50px -12px rgb(0 0 0 / 0.6); transition: transform 0.25s; }
+.film-play span .i { width: 30px; height: 30px; }
+.film-play:hover span { transform: scale(1.05); }
+.film-frame.is-playing .film-play { opacity: 0; pointer-events: none; }
+.film-note { margin-top: 1rem; text-align: center; color: var(--text-2); font-size: 0.92rem; }
+/* phones: a round play button in the corner, so the poster's words stay readable */
+@media (max-width: 640px) { .film { padding-top: 3.5rem; } .film-play { padding: 0.7rem; } .film-play span { padding: 0.55rem; } .film-play span b { display: none; } .film-play span .i { width: 34px; height: 34px; } }
+
+/* The hero's "Watch the demo" button: a round play button beside Download (it jumps to #demo) */
+.btn-demo { position: relative; width: 58px; height: 58px; padding: 0; flex: none; border-radius: 50%; background: var(--surface); border-color: var(--border-2); color: var(--text); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.btn-demo::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--border-2); animation: btn-demo-pulse 2.4s ease-out infinite; pointer-events: none; }
+.btn-demo:hover { background: var(--surface-2); transform: translateY(-2px) scale(1.05); }
+.btn-demo:focus-visible { outline: 3px solid var(--c2, #8b7cff); outline-offset: 4px; }
+.btn-demo__tri { width: 22px; height: 22px; fill: currentColor; margin-left: 3px; }
+@keyframes btn-demo-pulse { from { transform: scale(0.92); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .btn-demo::after { animation: none; } }
+.hero:has(.btn-demo) .cta-row { flex-wrap: nowrap; align-items: center; }
+/* phones: Download gives up a little width (its small line ends in "…") so the play button stays beside it */
+@media (max-width: 560px) { .hero:has(.btn-demo) .cta-row .btn-dl { flex: 1 1 auto; min-width: 0; } .hero:has(.btn-demo) .btn-dl > span:last-child { min-width: 0; } .hero:has(.btn-demo) .btn-dl small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .btn-demo { width: 54px; height: 54px; } }
+@media (max-width: 1020px) { .hero:has(.btn-demo) { grid-template-columns: minmax(0, 1fr); } }
